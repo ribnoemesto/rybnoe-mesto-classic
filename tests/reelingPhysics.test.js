@@ -57,3 +57,15 @@ test("reeling reaches a catch result when progress completes", () => {
   assert.equal(s.result.type, "catch");
   assert.equal(s.result.fish.name, "Карп");
 });
+
+test("rod flex eases toward line tension instead of snapping", () => {
+  const s = createGameState(); s.phase = "REELING";
+  s.line.tension = 36; s.reeling.surgeIn = 10000;
+  updateReeling(s, 40, false, () => 0.5);
+  const firstBend = s.rod.bend;
+  assert.ok(firstBend > 0);
+  assert.ok(firstBend < s.rod.targetBend);
+  updateReeling(s, 500, false, () => 0.5);
+  assert.ok(s.rod.bend > firstBend);
+  assert.ok(s.rod.bend <= s.rod.targetBend);
+});
