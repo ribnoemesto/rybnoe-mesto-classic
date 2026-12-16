@@ -79,7 +79,13 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => saveGameState(state));
 
 hud.addEventListener("click", event => {
-  if (event.target.closest("#cast") && state.phase === PHASE.READY) castLine();
+  if (event.target.closest("#rod-select") && state.phase !== PHASE.REELING) {
+    const current = Number((state.tackle.rodVisualId || "rod-01").slice(-2)) || 1;
+    const next = current % 9 + 1;
+    state.tackle.rodVisualId = `rod-${String(next).padStart(2, "0")}`;
+    saveGameState(state);
+  }
+  else if (event.target.closest("#cast") && state.phase === PHASE.READY) castLine();
   else if (event.target.closest("#recast") && state.phase === PHASE.WAITING) castLine();
   else if (event.target.closest("#hook") && (state.phase === PHASE.PRE_BITE || state.phase === PHASE.BITE)) {
     resolveHook(state); saveGameState(state);
