@@ -27,6 +27,24 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
+function restartFishing() {
+  stopPulling();
+  state.elapsed = 0;
+  state.line.tension = 0;
+  state.line.progress = 0;
+  state.rod.bend = 0;
+  state.float.x = 0.43;
+  state.float.y = 0.68;
+  state.float.bob = 0;
+  state.float.drift = 0;
+  state.reeling.surgeIn = 2400;
+  state.reeling.surgeLeft = 0;
+  state.reeling.surgeActive = false;
+  state.phase = PHASE.WAITING;
+  state.result = null;
+  scheduleNextBite(state);
+}
+
 function frame(now) {
   const dt = Math.min(50, now - last);
   last = now;
@@ -53,21 +71,12 @@ document.addEventListener("visibilitychange", () => {
 });
 
 hud.addEventListener("click", event => {
-  if (event.target.id === "hook" && (state.phase === PHASE.PRE_BITE || state.phase === PHASE.BITE)) resolveHook(state);
-  if (event.target.id === "again" || event.target.id === "restart") {
-    stopPulling();
-    state.elapsed = 0;
-    state.line.tension = 0;
-    state.line.progress = 0;
-    state.rod.bend = 0;
-    state.float.x = 0.43;
-    state.float.y = 0.68;
-    state.float.bob = 0;
-    state.float.drift = 0;
-    state.phase = PHASE.WAITING;
-    state.result = null;
-    scheduleNextBite(state);
+  if (event.target.closest("#hook") && (state.phase === PHASE.PRE_BITE || state.phase === PHASE.BITE)) {
+    resolveHook(state);
   }
+});
+modal.addEventListener("click", event => {
+  if (event.target.closest("#restart")) restartFishing();
 });
 
 resize();
