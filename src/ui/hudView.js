@@ -17,14 +17,13 @@ export function renderHud(root, state) {
   root.querySelector(".tension").textContent = "Натяжение: " + Math.round(state.line.tension) + "%";
   root.querySelector(".progress").textContent = "Подтягивание: " + Math.round(state.line.progress) + "%";
   root.querySelector(".reason").textContent = state.result?.reason || "";
+
   const action = root.querySelector(".action");
   const id = state.phase === "BITE" || state.phase === "PRE_BITE" ? "hook"
-    : state.phase === "REELING" ? "pull"
-    : state.phase === "CAUGHT" || state.phase === "ESCAPED" ? "again" : null;
+    : state.phase === "REELING" ? "pull" : null;
   const html = {
-    hook: '<button id="hook" type="button">' + (state.phase === "PRE_BITE" ? "Подсечь (рано)" : "Подсечь") + '</button>',
-    pull: '<button id="pull" type="button">Удерживай, чтобы тянуть</button>',
-    again: '<button id="again" type="button">Забросить снова</button>'
+    hook: '<button id="hook" type="button">Подсечь</button>',
+    pull: '<button id="pull" type="button">Удерживай, чтобы тянуть</button>'
   };
   if (action.dataset.action !== String(id)) {
     action.dataset.action = String(id);
