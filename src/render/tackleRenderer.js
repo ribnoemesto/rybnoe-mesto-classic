@@ -9,6 +9,7 @@ export const ROD_VISUAL_PROFILES = Object.freeze([
   { id: "rod-07", tipX: 0.670, tipY: 0.268, bendX: 0.151, bendY: 0.171, width: 0.74, tipScale: 0.095, bendPower: 1.20, guides: 9, colors: ["#292c27", "#8b7847", "#d9c68e"], grip: "#4c422b" },
   { id: "rod-08", tipX: 0.660, tipY: 0.262, bendX: 0.158, bendY: 0.178, width: 0.70, tipScale: 0.09, bendPower: 1.25, guides: 10, colors: ["#242a2b", "#9b6842", "#e0c49a"], grip: "#533b2b" },
   { id: "rod-09", tipX: 0.650, tipY: 0.256, bendX: 0.166, bendY: 0.185, width: 0.66, tipScale: 0.085, bendPower: 1.30, guides: 10, colors: ["#20272b", "#b18a4e", "#e4d3a7"], grip: "#3c3428" },
+  { id: "rod-10", tipX: 0.642, tipY: 0.250, bendX: 0.172, bendY: 0.191, width: 0.62, tipScale: 0.08, bendPower: 1.36, guides: 11, colors: ["#1e2529", "#8e9b9a", "#d6e0d5"], grip: "#303a3a" },
 ]);
 
 function getRodVisualProfile(tackle = {}) {
