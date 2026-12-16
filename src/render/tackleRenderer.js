@@ -14,7 +14,7 @@ export const ROD_VISUAL_PROFILES = Object.freeze([
 function getRodVisualProfile(tackle = {}) {
   const raw = tackle.rodVisualId || tackle.rodId || tackle.rodIndex || 1;
   const index = typeof raw === "number" ? raw - 1 : ROD_VISUAL_PROFILES.findIndex(p => p.id === raw);
-  return ROD_VISUAL_PROFILES[Math.max(0, Math.min(8, index < 0 ? 0 : index))];
+  return ROD_VISUAL_PROFILES[Math.max(0, Math.min(9, index < 0 ? 0 : index))];
 }
 
 function quadraticPoint(t, p0, p1, p2) {
@@ -53,43 +53,6 @@ function drawRodSprite(ctx, image, base, control, tip, h, geometry = {}) {
     ctx.drawImage(image, sx, sy, sw, sliceH, -rodWidth / 2, -segmentLength / 2, rodWidth, segmentLength);
     ctx.restore();
   }
-}
-
-function drawReel(ctx, base, angle, h) {
-  ctx.save();
-  ctx.translate(base.x - 9, base.y - 7);
-  ctx.rotate(angle + Math.PI / 2);
-  const reelScale = Math.max(0.72, Math.min(1, h / 720));
-  ctx.scale(reelScale, reelScale);
-  const body = ctx.createLinearGradient(-18, 0, 18, 0);
-  body.addColorStop(0, "#252b2a");
-  body.addColorStop(0.5, "#a28a61");
-  body.addColorStop(1, "#303633");
-  ctx.fillStyle = body;
-  ctx.beginPath();
-  ctx.roundRect(-13, -45, 26, 39, 7);
-  ctx.fill();
-  ctx.strokeStyle = "#d3bd8c";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.ellipse(0, -47, 17, 8, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = "#252c2a";
-  ctx.beginPath();
-  ctx.arc(0, -47, 5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "#bca477";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(11, -24);
-  ctx.lineTo(28, -14);
-  ctx.lineTo(31, -8);
-  ctx.stroke();
-  ctx.fillStyle = "#72563b";
-  ctx.beginPath();
-  ctx.arc(32, -7, 5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
 }
 
 function drawBobber(ctx, image, x, surfaceY, height, submerge) {
@@ -218,7 +181,7 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
     ctx.fill();
   }
 
-  // Handle and reel remain attached to the butt and do not stretch with the flex.
+  // The handle stays attached to the butt; all ten pole models are reel-free.
   ctx.save();
   ctx.translate(base.x - 8, base.y - 2);
   ctx.rotate(buttAngle + Math.PI / 2);
@@ -239,7 +202,7 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
     ctx.stroke();
   }
   ctx.restore();
-  drawReel(ctx, base, buttAngle, h);
+
 
   // Each guide follows the local tangent of the flexed blank.
   // This keeps the rings aligned with the rod instead of floating at one angle.
