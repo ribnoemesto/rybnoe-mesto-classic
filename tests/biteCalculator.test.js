@@ -18,3 +18,14 @@ test("expired bite reports escaped fish", () => {
   const s=createGameState(); expireBite(s);
   assert.match(s.result.reason,/окно подсечки/);
 });
+
+test("new game waits for an explicit cast before bite simulation", async () => {
+  const { updateFishingState, scheduleNextBite } = await import("../src/simulation/fishingStateMachine.js");
+  const s=createGameState();
+  assert.equal(s.phase,"READY");
+  updateFishingState(s,20000,()=>0.5);
+  assert.equal(s.phase,"READY");
+  scheduleNextBite(s,()=>0.5);
+  assert.equal(s.phase,"WAITING");
+  assert.ok(s.nextBiteAt>s.elapsed);
+});
