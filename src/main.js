@@ -53,7 +53,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 hud.addEventListener("click", event => {
-  if (event.target.id === "hook" && state.phase === PHASE.BITE) resolveHook(state);
+  if (event.target.id === "hook" && (state.phase === PHASE.PRE_BITE || state.phase === PHASE.BITE)) resolveHook(state);
   if (event.target.id === "again" || event.target.id === "restart") {
     stopPulling();
     state.elapsed = 0;
