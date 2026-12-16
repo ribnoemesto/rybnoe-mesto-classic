@@ -6,7 +6,7 @@ export function createGameState() {
     float: { x: 0.43, y: 0.68, baseY: 0.68, bob: 0, twitch: 0, submerge: 0, drift: 0 },
     line: { tension: 0, progress: 0 },
     rod: { bend: 0, targetBend: 0 },
-    tackle: { rodVisualId: "rod-01", rodId: "rod-01", maxTension: 28, pullSpeed: 0.72, rodStrength: 0.68 },
+    tackle: { rodVisualId: "rod-01", rodId: "rod-01", maxTension: 72, pullSpeed: 1.0, rodStrength: 0.68 },
     fish: { name: "Карп", assetKey: "fish.carp", weight: 2.4, pricePerKg: 35, xp: 29, pullStrength: 1.1 },
     reeling: { surgeIn: 2400, surgeLeft: 0, surgeActive: false },
     result: null, lastRipple: null,
