@@ -1,0 +1,36 @@
+import { CONFIG, PHASE } from "../core/config.js";
+export function updateReeling(state, dt, pulling) {
+  if (state.phase !== PHASE.REELING) return;
+  const fish = state.fish, tackle = state.tackle, reel = state.reeling;
+  const scale = dt / 16.667;
+  reel.surgeIn -= dt;
+  if (reel.surgeIn <= 0 && reel.surgeLeft <= 0) {
+    reel.surgeActive = true;
+    reel.surgeLeft = CONFIG.surgeDurationMs;
+    reel.surgeIn = CONFIG.surgeMinMs + Math.random() * (CONFIG.surgeMaxMs - CONFIG.surgeMinMs);
+    state.lastRipple = { x: state.float.x, y: state.float.y, strength: 0.8, age: 0 };
+  }
+  if (reel.surgeLeft > 0) {
+    reel.surgeLeft -= dt;
+    reel.surgeActive = reel.surgeLeft > 0;
+  }
+  const resistance = fish.pullStrength;
+  if (pulling) {
+    const surgeFactor = reel.surgeActive ? 2.7 : 1;
+    state.line.tension += CONFIG.tensionRise * resistance * surgeFactor * scale;
+    state.line.progress += CONFIG.reelBaseSpeed * tackle.reelSpeed * (reel.surgeActive ? 0.28 : 1) * scale;
+  } else {
+    state.line.tension -= CONFIG.tensionFall * scale;
+    if (reel.surgeActive) state.line.progress -= CONFIG.fishPullback * resistance * scale;
+  }
+  state.line.tension = Math.max(0, Math.min(100, state.line.tension));
+  state.line.progress = Math.max(0, Math.min(100, state.line.progress));
+  state.rod.bend = Math.min(1, state.line.tension / 100);
+  if (state.line.tension >= tackle.maxTension) {
+    state.phase = PHASE.ESCAPED;
+    state.result = { type: "broken", reason: "Леска не выдержала рывка рыбы." };
+  } else if (state.line.progress >= 100) {
+    state.phase = PHASE.CAUGHT;
+    state.result = { type: "catch", fish: { ...fish } };
+  }
+}
