@@ -17,19 +17,33 @@ test("strong surge can break weak line with clear reason", () => {
   assert.match(s.result.reason, /Леска не выдержала/);
 });
 
-test("releasing lowers tension outside a fish surge", () => {
+test("releasing lowers tension smoothly outside a fish surge", () => {
   const s = createGameState(); s.phase = "REELING";
   s.line.tension = 30; s.reeling.surgeIn = 10000;
   updateReeling(s, 100, false, () => 0.5);
   assert.ok(s.line.tension < 30);
+  assert.ok(s.line.tension > 25);
 });
 
-test("fish surge adds tension and pulls progress back when released", () => {
+test("releasing during a surge still reduces tension and fish pulls progress back", () => {
   const s = createGameState(); s.phase = "REELING";
   s.line.tension = 20; s.line.progress = 35;
-  s.reeling.surgeIn = 0; s.reeling.surgeLeft = 700;
+  s.reeling.surgeIn = 0;
   updateReeling(s, 100, false, () => 0.5);
-  assert.ok(s.line.tension > 20);
+  assert.ok(s.line.tension < 20);
   assert.ok(s.line.progress < 35);
   assert.ok(s.rod.bend > 0);
+});
+
+test("a strong fish surge gives roughly a one-second reaction window", () => {
+  const s = createGameState(); s.phase = "REELING";
+  s.line.tension = 45;
+  s.reeling.surgeIn = 0;
+  let elapsed = 0;
+  while (s.phase === "REELING" && elapsed < 1500) {
+    updateReeling(s, 50, true, () => 0.5);
+    elapsed += 50;
+  }
+  assert.equal(s.phase, "ESCAPED");
+  assert.ok(elapsed >= 600 && elapsed <= 1200, `reaction window was ${elapsed}ms`);
 });
