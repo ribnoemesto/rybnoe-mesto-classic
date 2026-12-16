@@ -69,3 +69,16 @@ test("rod flex eases toward line tension instead of snapping", () => {
   assert.ok(s.rod.bend > firstBend);
   assert.ok(s.rod.bend <= s.rod.targetBend);
 });
+
+test("rod flex recovers after the fish fight ends", () => {
+  const s = createGameState(); s.phase = "REELING";
+  s.line.tension = 48; s.reeling.surgeIn = 10000;
+  updateReeling(s, 500, false, () => 0.5);
+  const loadedBend = s.rod.bend;
+  assert.ok(loadedBend > 0);
+  s.phase = "CAUGHT";
+  updateReeling(s, 300, false, () => 0.5);
+  assert.ok(s.rod.bend < loadedBend);
+  updateReeling(s, 900, false, () => 0.5);
+  assert.ok(s.rod.bend < 0.03);
+});
