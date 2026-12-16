@@ -10,10 +10,7 @@ import { renderHud } from "./ui/hudView.js";
 import { renderCatchModal } from "./ui/catchModalView.js";
 import { renderNavigation, handleNavigationClick } from "./ui/navigationView.js";
 import { getLocation } from "./data/gameCatalog.js";
-import {
-  ensureProgressionState, buyRod, buyBait, selectRod, selectBait, consumeActiveBait, repairRod,
-  changeLocation, setProfileIcon, registerCatch, sellCatch
-} from "./services/gameActions.js";
+import { createGameStore } from "./state/gameStore.js";
 import "./style.css";
 
 const canvas = document.querySelector("#fishing-canvas");
@@ -21,7 +18,8 @@ const ctx = canvas.getContext("2d");
 const hud = document.querySelector("#hud");
 const navRoot = document.querySelector("#game-navigation");
 const modal = document.querySelector("#catch-modal");
-const state = ensureProgressionState(loadGameState(createGameState));
+const state = loadGameState(createGameState);
+const store = createGameStore(state, { onChange: () => saveGameState(state) });
 const assets = new AssetLoader();
 assets.loadAll();
 const activeLocation = getLocation(state.world.activeLocationId);
@@ -38,7 +36,7 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 function castLine() {
-  const baitResult = consumeActiveBait(state);
+  const baitResult = store.dispatch("CONSUME_BAIT");
   if (!baitResult.ok) { state.ui.notice = baitResult.reason; return false; }
   state.ui.notice = "Наживка использована · осталось: " + baitResult.remaining;
   stopPulling();
@@ -70,7 +68,7 @@ function frame(now) {
   updateFishingState(state, dt);
   updateReeling(state, dt, pulling);
   if (state.phase === PHASE.CAUGHT && state.result && !state.result.registered) {
-    const registered = registerCatch(state);
+    const registered = store.dispatch("REGISTER_CATCH");
     if (registered) state.ui.notice = "Улов помещён в садок · +" + registered.xp.gained + " XP";
   }
   if (state.phase !== PHASE.REELING) stopPulling();
@@ -108,19 +106,19 @@ hud.addEventListener("click", event => {
 });
 navRoot.addEventListener("click", event => {
   const result = handleNavigationClick(event, state, {
-    "buy-rod": id => buyRod(state,id),
-    "buy-bait": id => buyBait(state,id,10),
-    "select-rod": id => selectRod(state,id),
-    "select-bait": id => selectBait(state,id),
-    "repair-rod": id => repairRod(state,id),
+    "buy-rod": id => store.dispatch("BUY_ROD",{id}),
+    "buy-bait": id => store.dispatch("BUY_BAIT",{id,quantity:10}),
+    "select-rod": id => store.dispatch("SELECT_ROD",{id}),
+    "select-bait": id => store.dispatch("SELECT_BAIT",{id}),
+    "repair-rod": id => store.dispatch("REPAIR_ROD",{id}),
     "repair-rod": id => repairRod(state,id),
     "change-location": id => {
-      const changed=changeLocation(state,id);
+      const changed=store.dispatch("CHANGE_LOCATION",{id});
       if(changed.ok) refreshLocation(changed.location);
       return changed;
     },
-    "profile-icon": id => setProfileIcon(state,id),
-    "sell-fish": id => sellCatch(state,id)
+    "profile-icon": id => store.dispatch("SET_PROFILE_ICON",{id}),
+    "sell-fish": id => store.dispatch("SELL_CATCH",{id})
   });
   if (!result.handled) return;
   if (result.result && !result.result.ok) state.ui.notice = result.result.reason;
