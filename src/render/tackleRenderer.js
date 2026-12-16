@@ -3,6 +3,28 @@ function quadraticPoint(t, p0, p1, p2) {
   return { x: u*u*p0.x + 2*u*t*p1.x + t*t*p2.x, y: u*u*p0.y + 2*u*t*p1.y + t*t*p2.y };
 }
 
+function drawBentRodSprite(ctx, image, base, control, tip, h) {
+  // Slice a vertical rod sprite into short pieces and rotate each along the load curve.
+  // This preserves the supplied artwork while allowing the blank to flex with fish tension.
+  const segments = 32;
+  const sourceHeight = image.height / segments;
+  const rodWidth = Math.max(14, Math.min(30, h * .042, Math.hypot(tip.x - base.x, tip.y - base.y) * image.width / image.height));
+  for (let i = 0; i < segments; i++) {
+    const t0 = i / segments, t1 = (i + 1) / segments;
+    const a = quadraticPoint(t0, base, control, tip);
+    const b = quadraticPoint(t1, base, control, tip);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const length = Math.hypot(dx, dy) + 1.2;
+    const midX = (a.x + b.x) / 2, midY = (a.y + b.y) / 2;
+    const sourceY = image.height - (i + 1) * sourceHeight;
+    ctx.save();
+    ctx.translate(midX, midY);
+    ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
+    ctx.drawImage(image, 0, sourceY, image.width, sourceHeight + 1, -rodWidth / 2, -length / 2, rodWidth, length);
+    ctx.restore();
+  }
+}
+
 export function drawTackle(ctx, w, h, state, now = 0, assets) {
   const bend = Math.max(0, Math.min(1, state.rod.bend || 0));
   const base = { x: w * 0.985, y: h * 1.025 };
@@ -21,13 +43,8 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
   ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y); ctx.stroke();
 
   if (rodImage) {
-    ctx.save();
-    ctx.translate(base.x, base.y);
-    ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
-    ctx.drawImage(rodImage, -Math.max(13, h * 0.018), -length, Math.max(26, h * 0.036), length);
-    ctx.restore();
-    // A flexible highlight follows the load curve, so the tip visibly bends under tension.
-    ctx.strokeStyle = "#b8a078"; ctx.lineWidth = 2.2;
+    drawBentRodSprite(ctx, rodImage, base, control, tip, h);
+    ctx.strokeStyle = "rgba(223,203,159,.72)"; ctx.lineWidth = 1.15;
     ctx.beginPath(); ctx.moveTo(base.x, base.y);
     ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y); ctx.stroke();
   } else {
