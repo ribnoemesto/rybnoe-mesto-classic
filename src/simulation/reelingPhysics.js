@@ -16,7 +16,7 @@ export function updateRodFlex(state, dt) {
 
   // The blank starts loading gently, then gains curvature progressively.
   const normalizedLoad = Math.min(1, load / strength);
-  rod.targetBend = Math.max(0, Math.min(1, Math.pow(normalizedLoad, 1.22)));
+  rod.targetBend = state.phase === PHASE.REELING\n    ? Math.max(0, Math.min(1, Math.pow(normalizedLoad, 1.22)))\n    : 0;
 
   // A damped spring gives a quick response to a fish run and a softer recovery.
   const current = Math.max(0, Math.min(1, rod.bend || 0));
