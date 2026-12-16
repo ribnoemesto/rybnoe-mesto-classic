@@ -2,11 +2,10 @@ import { PHASE } from "../core/config.js";
 
 export function createGameState() {
   return {
-    phase: PHASE.WAITING,
+    phase: PHASE.READY,
     elapsed: 0,
     nextBiteAt: 7000,
     phaseElapsed: 0,
-    // Координаты нормализованы относительно холста. Заброс — в глубину и левее удилища.
     float: { x: 0.43, y: 0.68, baseY: 0.68, bob: 0, twitch: 0, submerge: 0, drift: 0 },
     line: { tension: 0, progress: 0 },
     rod: { bend: 0 },
