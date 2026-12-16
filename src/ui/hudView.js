@@ -32,7 +32,7 @@ export function renderHud(root, state) {
     cast: '<button id="cast" type="button"><img src="/assets/images/ui/cast.webp" alt="">Забросить</button>',
     recast: '<button id="recast" class="secondary" type="button">Вытянуть снасть</button>',
     hook: '<button id="hook" type="button"><img src="/assets/images/ui/hook.webp" alt="">Подсечь</button>',
-    pull: '<button id="pull" type="button"><img src="/assets/images/ui/reel.webp" alt="">Удерживай, чтобы тянуть</button>'
+    pull: '<button id="pull" type="button">Удерживай, чтобы тянуть</button>'
   };
   if (action.dataset.action !== String(id)) { action.dataset.action = String(id); action.innerHTML = html[id] || ""; }
 }
