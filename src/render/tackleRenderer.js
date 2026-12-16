@@ -1,14 +1,14 @@
 // Nine distinct visual rigs. These are presentation-only: gameplay stats remain untouched.
 export const ROD_VISUAL_PROFILES = Object.freeze([
-  { id: "rod-01", tipX: 0.735, tipY: 0.305, bendX: 0.112, bendY: 0.132, width: 1.12, tipScale: 0.16, guides: 6, colors: ["#493321", "#a47b4d", "#d4bd8a"], grip: "#5a402b" },
-  { id: "rod-02", tipX: 0.722, tipY: 0.298, bendX: 0.119, bendY: 0.138, width: 1.02, tipScale: 0.145, guides: 7, colors: ["#292d2a", "#68735e", "#c2c7a0"], grip: "#343b35" },
-  { id: "rod-03", tipX: 0.710, tipY: 0.292, bendX: 0.126, bendY: 0.145, width: 0.94, tipScale: 0.13, guides: 7, colors: ["#282d36", "#526779", "#c5d0d2"], grip: "#303b48" },
-  { id: "rod-04", tipX: 0.700, tipY: 0.286, bendX: 0.132, bendY: 0.151, width: 0.88, tipScale: 0.12, guides: 8, colors: ["#252b28", "#45634e", "#b6c99c"], grip: "#263c30" },
-  { id: "rod-05", tipX: 0.690, tipY: 0.280, bendX: 0.138, bendY: 0.158, width: 0.82, tipScale: 0.11, guides: 8, colors: ["#29272c", "#6c526e", "#d1b9d0"], grip: "#3e3043" },
-  { id: "rod-06", tipX: 0.680, tipY: 0.274, bendX: 0.144, bendY: 0.164, width: 0.78, tipScale: 0.10, guides: 9, colors: ["#252b30", "#477487", "#c2d6d8"], grip: "#263e49" },
-  { id: "rod-07", tipX: 0.670, tipY: 0.268, bendX: 0.151, bendY: 0.171, width: 0.74, tipScale: 0.095, guides: 9, colors: ["#292c27", "#8b7847", "#d9c68e"], grip: "#4c422b" },
-  { id: "rod-08", tipX: 0.660, tipY: 0.262, bendX: 0.158, bendY: 0.178, width: 0.70, tipScale: 0.09, guides: 10, colors: ["#242a2b", "#9b6842", "#e0c49a"], grip: "#533b2b" },
-  { id: "rod-09", tipX: 0.650, tipY: 0.256, bendX: 0.166, bendY: 0.185, width: 0.66, tipScale: 0.085, guides: 10, colors: ["#20272b", "#b18a4e", "#e4d3a7"], grip: "#3c3428" },
+  { id: "rod-01", tipX: 0.735, tipY: 0.305, bendX: 0.112, bendY: 0.132, width: 1.12, tipScale: 0.16, bendPower: 0.88, guides: 6, colors: ["#493321", "#a47b4d", "#d4bd8a"], grip: "#5a402b" },
+  { id: "rod-02", tipX: 0.722, tipY: 0.298, bendX: 0.119, bendY: 0.138, width: 1.02, tipScale: 0.145, bendPower: 0.94, guides: 7, colors: ["#292d2a", "#68735e", "#c2c7a0"], grip: "#343b35" },
+  { id: "rod-03", tipX: 0.710, tipY: 0.292, bendX: 0.126, bendY: 0.145, width: 0.94, tipScale: 0.13, bendPower: 1.00, guides: 7, colors: ["#282d36", "#526779", "#c5d0d2"], grip: "#303b48" },
+  { id: "rod-04", tipX: 0.700, tipY: 0.286, bendX: 0.132, bendY: 0.151, width: 0.88, tipScale: 0.12, bendPower: 1.05, guides: 8, colors: ["#252b28", "#45634e", "#b6c99c"], grip: "#263c30" },
+  { id: "rod-05", tipX: 0.690, tipY: 0.280, bendX: 0.138, bendY: 0.158, width: 0.82, tipScale: 0.11, bendPower: 1.10, guides: 8, colors: ["#29272c", "#6c526e", "#d1b9d0"], grip: "#3e3043" },
+  { id: "rod-06", tipX: 0.680, tipY: 0.274, bendX: 0.144, bendY: 0.164, width: 0.78, tipScale: 0.10, bendPower: 1.15, guides: 9, colors: ["#252b30", "#477487", "#c2d6d8"], grip: "#263e49" },
+  { id: "rod-07", tipX: 0.670, tipY: 0.268, bendX: 0.151, bendY: 0.171, width: 0.74, tipScale: 0.095, bendPower: 1.20, guides: 9, colors: ["#292c27", "#8b7847", "#d9c68e"], grip: "#4c422b" },
+  { id: "rod-08", tipX: 0.660, tipY: 0.262, bendX: 0.158, bendY: 0.178, width: 0.70, tipScale: 0.09, bendPower: 1.25, guides: 10, colors: ["#242a2b", "#9b6842", "#e0c49a"], grip: "#533b2b" },
+  { id: "rod-09", tipX: 0.650, tipY: 0.256, bendX: 0.166, bendY: 0.185, width: 0.66, tipScale: 0.085, bendPower: 1.30, guides: 10, colors: ["#20272b", "#b18a4e", "#e4d3a7"], grip: "#3c3428" },
 ]);
 
 function getRodVisualProfile(tackle = {}) {
@@ -132,8 +132,9 @@ function drawBobber(ctx, image, x, surfaceY, height, submerge) {
 }
 
 export function drawTackle(ctx, w, h, state, now = 0, assets) {
-  const bend = Math.max(0, Math.min(1, state.rod.bend || 0));
   const profile = getRodVisualProfile(state.tackle);
+  const rawBend = Math.max(0, Math.min(1, state.rod.bend || 0));
+  const bend = Math.pow(rawBend, profile.bendPower || 1);
   // Keep the butt fixed at the lower-right; profile changes affect only the blank.
   const base = { x: w * 0.985, y: h * 1.025 };
   const tip = {
