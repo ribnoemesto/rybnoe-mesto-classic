@@ -1,8 +1,11 @@
 const STORAGE_KEY = "rybnoe-mesto-classic:save:v1";
 const SAVE_VERSION = 1;
 const finite = (value, fallback) => Number.isFinite(value) ? value : fallback;
+function getStorage() {
+  try { return globalThis.localStorage; } catch { return null; }
+}
 
-export function saveGameState(state, storage = globalThis.localStorage) {
+export function saveGameState(state, storage = getStorage()) {
   if (!storage) return false;
   try {
     const payload = {
@@ -13,7 +16,7 @@ export function saveGameState(state, storage = globalThis.localStorage) {
         phaseElapsed: state.phaseElapsed,
         float: { ...state.float }, line: { ...state.line }, rod: { ...state.rod },
         tackle: { ...state.tackle }, fish: { ...state.fish }, reeling: { ...state.reeling },
-        result: state.result ? structuredClone(state.result) : null,
+        result: state.result ? JSON.parse(JSON.stringify(state.result)) : null,
         lastRipple: state.lastRipple ? { ...state.lastRipple } : null
       }
     };
@@ -22,7 +25,7 @@ export function saveGameState(state, storage = globalThis.localStorage) {
   } catch { return false; }
 }
 
-export function loadGameState(createGameState, storage = globalThis.localStorage) {
+export function loadGameState(createGameState, storage = getStorage()) {
   const fresh = createGameState();
   if (!storage) return fresh;
   try {
@@ -50,6 +53,6 @@ export function loadGameState(createGameState, storage = globalThis.localStorage
   } catch { return fresh; }
 }
 
-export function clearSavedGame(storage = globalThis.localStorage) {
+export function clearSavedGame(storage = getStorage()) {
   try { storage?.removeItem(STORAGE_KEY); } catch {}
 }
