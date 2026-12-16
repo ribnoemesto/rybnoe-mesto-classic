@@ -31,7 +31,7 @@ export class AssetLoader {
     const candidates = key === "location.quietPond" ? [src, src.replace(/\\.webp$/i, ".jpg")] : [src];
     return new Promise(resolve => {
       const tryCandidate = index => {
-        if (index >= candidates.length) { this.failed.add(key); const fallback = FISH_FALLBACKS[key]?.() || null; if (fallback) this.images.set(key, fallback); resolve(fallback); return; }
+        if (index >= candidates.length) { this.failed.add(key); const fallback = FISH_FALLBACKS[key]?.() || null; if (!fallback) { resolve(null); return; } fallback.onload = () => { this.images.set(key, fallback); resolve(fallback); }; fallback.onerror = () => resolve(null); return; }
         const image = new Image(); image.decoding = "async";
         image.onload = () => { this.images.set(key, image); resolve(image); };
         image.onerror = () => tryCandidate(index + 1); image.src = candidates[index];
