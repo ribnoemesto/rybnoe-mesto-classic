@@ -54,7 +54,7 @@ export function applyActiveRod(state) {
 }
 export function selectRod(state, rodId) {
   ensureProgressionState(state);
-  if(state.phase===PHASE.REELING) return {ok:false,reason:"Нельзя менять удилище во время вываживания."};
+  if([PHASE.WAITING,PHASE.PRE_BITE,PHASE.BITE,PHASE.REELING].includes(state.phase)) return {ok:false,reason:"Сначала вытяни снасть, затем меняй удилище."};
   const owned=state.inventory.rods.find(item=>item.id===rodId);
   if(!owned) return {ok:false,reason:"Этого удилища нет в рюкзаке."};
   if(owned.durability<=0) return {ok:false,reason:"Удилище изношено — сначала восстанови его."};
@@ -63,7 +63,7 @@ export function selectRod(state, rodId) {
 }
 export function selectBait(state,baitId) {
   ensureProgressionState(state);
-  if(state.phase===PHASE.REELING) return {ok:false,reason:"Нельзя менять наживку во время вываживания."};
+  if([PHASE.WAITING,PHASE.PRE_BITE,PHASE.BITE,PHASE.REELING].includes(state.phase)) return {ok:false,reason:"Сначала вытяни снасть, затем меняй наживку."};
   const stack=state.inventory.baits.find(item=>item.id===baitId);
   if(!stack || stack.quantity<1) return {ok:false,reason:"Эта наживка закончилась."};
   state.inventory.activeBaitId=baitId;
@@ -90,7 +90,7 @@ export function buyRod(state,rodId) {
 }
 export function repairRod(state,rodId) {
   ensureProgressionState(state);
-  if(state.phase===PHASE.REELING) return {ok:false,reason:"Нельзя обслуживать снасти во время вываживания."};
+  if([PHASE.WAITING,PHASE.PRE_BITE,PHASE.BITE,PHASE.REELING].includes(state.phase)) return {ok:false,reason:"Сначала вытяни снасть, затем обслуживай её."};
   const owned=state.inventory.rods.find(item=>item.id===rodId);
   if(!owned) return {ok:false,reason:"Удилище не найдено в рюкзаке."};
   const definition=getRod(rodId), missing=definition.durability-Math.max(0,owned.durability);
