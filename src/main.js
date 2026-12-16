@@ -111,7 +111,6 @@ navRoot.addEventListener("click", event => {
     "select-rod": id => store.dispatch("SELECT_ROD",{id}),
     "select-bait": id => store.dispatch("SELECT_BAIT",{id}),
     "repair-rod": id => store.dispatch("REPAIR_ROD",{id}),
-    "repair-rod": id => repairRod(state,id),
     "change-location": id => {
       const changed=store.dispatch("CHANGE_LOCATION",{id});
       if(changed.ok) refreshLocation(changed.location);
