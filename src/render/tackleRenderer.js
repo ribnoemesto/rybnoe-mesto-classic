@@ -35,7 +35,7 @@ function drawRodSprite(ctx, image, base, control, tip, h, geometry = {}) {
   const sw = sourceWidth * image.width;
   const sh = Math.abs(buttY - tipY) * image.height;
   const length = Math.hypot(tip.x - base.x, tip.y - base.y);
-  const rodWidth = Math.max(5, Math.min(19, h * 0.025, length * sw / Math.max(1, sh)));
+  const rodWidth = Math.max(5, Math.min(19, h * 0.025, length * sw / Math.max(1, sh))) * (geometry.widthScale || 1);
 
   for (let i = 0; i < segments; i++) {
     const a = quadraticPoint(i / segments, base, control, tip);
@@ -161,7 +161,7 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
   ctx.stroke();
 
   if (rodImage && rodImage.complete && rodImage.naturalWidth > 0) {
-    drawRodSprite(ctx, rodImage, base, control, tip, h, assets?.geometry?.(assets?.get(rodAssetKey) ? rodAssetKey : "rod.basic"));
+    drawRodSprite(ctx, rodImage, base, control, tip, h, { ...(assets?.geometry?.(assets?.get(rodAssetKey) ? rodAssetKey : "rod.basic") || {}), widthScale: profile.width });
     ctx.strokeStyle = "rgba(223,203,159,0.68)";
     ctx.lineWidth = 1;
     ctx.beginPath();
