@@ -190,15 +190,26 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
   ctx.restore();
   drawReel(ctx, base, buttAngle, h);
 
-  // Guides follow the actual curved centreline, not a straight reference line.
+  // Each guide follows the local tangent of the flexed blank.
+  // This keeps the rings aligned with the rod instead of floating at one angle.
   for (let i = 1; i <= 7; i++) {
-    const p = quadraticPoint(i / 8, base, control, tip);
+    const t = i / 8;
+    const p = quadraticPoint(t, base, control, tip);
+    const tangent = {
+      x: 2 * (1 - t) * (control.x - base.x) + 2 * t * (tip.x - control.x),
+      y: 2 * (1 - t) * (control.y - base.y) + 2 * t * (tip.y - control.y)
+    };
+    const localAngle = Math.atan2(tangent.y, tangent.x) + Math.PI / 2;
     const radius = Math.max(1.7, h * (0.0022 - i * 0.00012));
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(localAngle);
     ctx.strokeStyle = "#d6c394";
     ctx.lineWidth = Math.max(1, radius * 0.55);
     ctx.beginPath();
-    ctx.ellipse(p.x, p.y, radius * 0.82, radius * 1.18, Math.atan2(tip.y - base.y, tip.x - base.x), 0, Math.PI * 2);
+    ctx.ellipse(0, 0, radius * 0.82, radius * 1.18, 0, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.restore();
   }
 
   if (state.phase !== "READY") {
