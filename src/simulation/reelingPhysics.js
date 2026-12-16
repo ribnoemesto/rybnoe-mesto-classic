@@ -25,7 +25,6 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
     state.line.progress += CONFIG.reelBaseSpeed * tackle.reelSpeed
       * (reel.surgeActive ? 0.35 : 1) * scale;
   } else {
-    // Отпускание всегда снижает натяжение; рывок лишь немного замедляет спад.
     state.line.tension -= CONFIG.tensionFall * scale;
     if (reel.surgeActive) {
       state.line.tension += CONFIG.surgeTension * resistance * scale;
@@ -35,7 +34,13 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
 
   state.line.tension = Math.max(0, Math.min(100, state.line.tension));
   state.line.progress = Math.max(0, Math.min(100, state.line.progress));
-  state.rod.bend = Math.min(1, state.line.tension / Math.max(1, tackle.maxTension));
+
+  // Rod flex follows line tension with a damped response instead of snapping instantly.
+  const tensionRatio = Math.max(0, Math.min(1, state.line.tension / Math.max(1, tackle.maxTension)));
+  state.rod.targetBend = Math.pow(tensionRatio, 1.18);
+  const bendResponse = 1 - Math.exp(-Math.max(0, dt) / 165);
+  state.rod.bend += (state.rod.targetBend - state.rod.bend) * bendResponse;
+  state.rod.bend = Math.max(0, Math.min(1, state.rod.bend));
 
   if (state.line.tension >= tackle.maxTension) {
     state.phase = PHASE.ESCAPED;
