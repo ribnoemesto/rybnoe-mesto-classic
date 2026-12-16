@@ -27,11 +27,11 @@ function panelContent(state) {
 export function renderNavigation(root,state) {
   if(!root) return;
   const panel=state.ui?.activePanel||null;
-  const signature=JSON.stringify({panel,silver:state.economy?.silver,level:state.profile?.level,xp:state.profile?.xp,icon:state.profile?.iconId,rod:state.inventory?.activeRodId,bait:state.inventory?.activeBaitId,rods:state.inventory?.rods,baits:state.inventory?.baits,fish:state.inventory?.keepnet,loc:state.world?.activeLocationId,unlocked:state.world?.unlockedLocationIds,stats:state.profile?.stats});
+  const signature=JSON.stringify({panel,silver:state.economy?.silver,level:state.profile?.level,xp:state.profile?.xp,icon:state.profile?.iconId,rod:state.inventory?.activeRodId,bait:state.inventory?.activeBaitId,rods:state.inventory?.rods,baits:state.inventory?.baits,fish:state.inventory?.keepnet,loc:state.world?.activeLocationId,unlocked:state.world?.unlockedLocationIds,stats:state.profile?.stats,notice:state.ui?.notice});
   if(root.dataset.signature===signature) return;
   root.dataset.signature=signature;
   const labels=[["backpack","Рюкзак"],["shop","Магазин"],["locations","Локации"],["profile","Профиль"]];
-  root.innerHTML=`<div class="game-nav">${labels.map(([id,label])=>`<button data-panel="${id}" class="${panel===id?"active":""}">${label}</button>`).join("")}<span class="nav-currency">${fmt(state.economy?.silver)} серебра</span></div>${panel?`<div class="game-panel"><header><b>${labels.find(([id])=>id===panel)?.[1]}</b><button data-action="close-panel" aria-label="Закрыть">×</button></header><div class="game-panel-content">${panelContent(state)}</div></div>`:""}`;
+  root.innerHTML=`<div class="game-nav">${labels.map(([id,label])=>`<button data-panel="${id}" class="${panel===id?"active":""}">${label}</button>`).join("")}<span class="nav-currency">${fmt(state.economy?.silver)} серебра</span></div>${state.ui?.notice?`<div class="nav-notice">${esc(state.ui.notice)}</div>`:""}${panel?`<div class="game-panel"><header><b>${labels.find(([id])=>id===panel)?.[1]}</b><button data-action="close-panel" aria-label="Закрыть">×</button></header><div class="game-panel-content">${panelContent(state)}</div></div>`:""}`;
 }
 
 export function handleNavigationClick(event,state,actions) {
