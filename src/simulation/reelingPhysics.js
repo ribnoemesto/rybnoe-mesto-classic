@@ -14,23 +14,29 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
   if (reel.surgeLeft > 0) {
     reel.surgeLeft = Math.max(0, reel.surgeLeft - dt);
     reel.surgeActive = reel.surgeLeft > 0;
-  } else reel.surgeActive = false;
-
-  const resistance = fish.pullStrength;
-  if (pulling) {
-    const surgeFactor = reel.surgeActive ? 2.7 : 1;
-    state.line.tension += CONFIG.tensionRise * resistance * surgeFactor * scale;
-    state.line.progress += CONFIG.reelBaseSpeed * tackle.reelSpeed * (reel.surgeActive ? 0.22 : 1) * scale;
   } else {
+    reel.surgeActive = false;
+  }
+
+  const resistance = Math.max(0.5, fish.pullStrength || 1);
+  if (pulling) {
+    const surgeFactor = reel.surgeActive ? CONFIG.surgePullFactor : 1;
+    state.line.tension += CONFIG.tensionRise * resistance * surgeFactor * scale;
+    state.line.progress += CONFIG.reelBaseSpeed * tackle.reelSpeed
+      * (reel.surgeActive ? 0.35 : 1) * scale;
+  } else {
+    // Отпускание всегда снижает натяжение; рывок лишь немного замедляет спад.
     state.line.tension -= CONFIG.tensionFall * scale;
     if (reel.surgeActive) {
       state.line.tension += CONFIG.surgeTension * resistance * scale;
       state.line.progress -= CONFIG.fishPullback * resistance * scale;
     }
   }
+
   state.line.tension = Math.max(0, Math.min(100, state.line.tension));
   state.line.progress = Math.max(0, Math.min(100, state.line.progress));
   state.rod.bend = Math.min(1, state.line.tension / Math.max(1, tackle.maxTension));
+
   if (state.line.tension >= tackle.maxTension) {
     state.phase = PHASE.ESCAPED;
     state.result = { type: "broken", reason: "Леска не выдержала рывка рыбы." };
