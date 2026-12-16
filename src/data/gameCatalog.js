@@ -5,16 +5,16 @@
 /** Ten reel-free pole tiers. A blank has no reel seat, spool, or reel component. */
 /** @type {readonly RodDefinition[]} */
 export const RODS = Object.freeze([
-  {id:"rod-01",tier:1,name:"Бамбуковое удилище",material:"Бамбук",price:0,requiredLevel:1,maxTension:28,rodStrength:.68,pullSpeed:.72,durability:100,visualId:"rod-01"},
-  {id:"rod-02",tier:2,name:"Лёгкое стекловолокно",material:"Стекловолокно",price:450,requiredLevel:2,maxTension:34,rodStrength:.76,pullSpeed:.78,durability:110,visualId:"rod-02"},
-  {id:"rod-03",tier:3,name:"Усиленное стекловолокно",material:"Композит",price:1100,requiredLevel:4,maxTension:41,rodStrength:.84,pullSpeed:.84,durability:120,visualId:"rod-03"},
-  {id:"rod-04",tier:4,name:"Телескопический композит",material:"Композит",price:2400,requiredLevel:6,maxTension:49,rodStrength:.92,pullSpeed:.9,durability:130,visualId:"rod-04"},
-  {id:"rod-05",tier:5,name:"Углеволоконный бланк",material:"Карбон",price:4800,requiredLevel:9,maxTension:58,rodStrength:1,pullSpeed:.98,durability:145,visualId:"rod-05"},
-  {id:"rod-06",tier:6,name:"Высокомодульный карбон",material:"Высокомодульный карбон",price:8500,requiredLevel:13,maxTension:68,rodStrength:1.08,pullSpeed:1.05,durability:160,visualId:"rod-06"},
-  {id:"rod-07",tier:7,name:"Профессиональный карбон",material:"Профессиональный карбон",price:14500,requiredLevel:18,maxTension:79,rodStrength:1.16,pullSpeed:1.12,durability:180,visualId:"rod-07"},
-  {id:"rod-08",tier:8,name:"Нанокомпозит",material:"Нанокомпозит",price:23000,requiredLevel:24,maxTension:91,rodStrength:1.25,pullSpeed:1.2,durability:205,visualId:"rod-08"},
-  {id:"rod-09",tier:9,name:"Карбон с графеновым усилением",material:"Карбон / графен",price:36000,requiredLevel:31,maxTension:105,rodStrength:1.35,pullSpeed:1.28,durability:230,visualId:"rod-09"},
-  {id:"rod-10",tier:10,name:"Графеновый трофейный бланк",material:"Графеновый композит",price:55000,requiredLevel:40,maxTension:122,rodStrength:1.48,pullSpeed:1.36,durability:260,visualId:"rod-10"}
+  {id:"rod-01",tier:1,name:"Бамбуковое удилище",material:"Бамбук",price:0,requiredLevel:1,maxTension:72,rodStrength:.68,pullSpeed:1.00,durability:100,visualId:"rod-01"},
+  {id:"rod-02",tier:2,name:"Лёгкое стекловолокно",material:"Стекловолокно",price:450,requiredLevel:2,maxTension:80,rodStrength:.76,pullSpeed:1.04,durability:110,visualId:"rod-02"},
+  {id:"rod-03",tier:3,name:"Усиленное стекловолокно",material:"Композит",price:1100,requiredLevel:4,maxTension:88,rodStrength:.84,pullSpeed:1.08,durability:120,visualId:"rod-03"},
+  {id:"rod-04",tier:4,name:"Телескопический композит",material:"Композит",price:2400,requiredLevel:6,maxTension:96,rodStrength:.92,pullSpeed:1.12,durability:130,visualId:"rod-04"},
+  {id:"rod-05",tier:5,name:"Углеволоконный бланк",material:"Карбон",price:4800,requiredLevel:9,maxTension:104,rodStrength:1,pullSpeed:1.16,durability:145,visualId:"rod-05"},
+  {id:"rod-06",tier:6,name:"Высокомодульный карбон",material:"Высокомодульный карбон",price:8500,requiredLevel:13,maxTension:112,rodStrength:1.08,pullSpeed:1.20,durability:160,visualId:"rod-06"},
+  {id:"rod-07",tier:7,name:"Профессиональный карбон",material:"Профессиональный карбон",price:14500,requiredLevel:18,maxTension:120,rodStrength:1.16,pullSpeed:1.24,durability:180,visualId:"rod-07"},
+  {id:"rod-08",tier:8,name:"Нанокомпозит",material:"Нанокомпозит",price:23000,requiredLevel:24,maxTension:128,rodStrength:1.25,pullSpeed:1.28,durability:205,visualId:"rod-08"},
+  {id:"rod-09",tier:9,name:"Карбон с графеновым усилением",material:"Карбон / графен",price:36000,requiredLevel:31,maxTension:138,rodStrength:1.35,pullSpeed:1.32,durability:230,visualId:"rod-09"},
+  {id:"rod-10",tier:10,name:"Графеновый трофейный бланк",material:"Графеновый композит",price:55000,requiredLevel:40,maxTension:150,rodStrength:1.48,pullSpeed:1.36,durability:260,visualId:"rod-10"}
 ]);
 
 export const BAITS = Object.freeze([
