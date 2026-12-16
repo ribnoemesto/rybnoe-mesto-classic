@@ -1,5 +1,6 @@
 import { CONFIG, PHASE } from "../core/config.js";
-export function updateReeling(state, dt, pulling) {
+
+export function updateReeling(state, dt, pulling, random = Math.random) {
   if (state.phase !== PHASE.REELING) return;
   const fish = state.fish, tackle = state.tackle, reel = state.reeling;
   const scale = dt / 16.667;
@@ -7,25 +8,29 @@ export function updateReeling(state, dt, pulling) {
   if (reel.surgeIn <= 0 && reel.surgeLeft <= 0) {
     reel.surgeActive = true;
     reel.surgeLeft = CONFIG.surgeDurationMs;
-    reel.surgeIn = CONFIG.surgeMinMs + Math.random() * (CONFIG.surgeMaxMs - CONFIG.surgeMinMs);
+    reel.surgeIn = CONFIG.surgeMinMs + random() * (CONFIG.surgeMaxMs - CONFIG.surgeMinMs);
     state.lastRipple = { x: state.float.x, y: state.float.y, strength: 0.8, age: 0 };
   }
   if (reel.surgeLeft > 0) {
-    reel.surgeLeft -= dt;
+    reel.surgeLeft = Math.max(0, reel.surgeLeft - dt);
     reel.surgeActive = reel.surgeLeft > 0;
-  }
+  } else reel.surgeActive = false;
+
   const resistance = fish.pullStrength;
   if (pulling) {
     const surgeFactor = reel.surgeActive ? 2.7 : 1;
     state.line.tension += CONFIG.tensionRise * resistance * surgeFactor * scale;
-    state.line.progress += CONFIG.reelBaseSpeed * tackle.reelSpeed * (reel.surgeActive ? 0.28 : 1) * scale;
+    state.line.progress += CONFIG.reelBaseSpeed * tackle.reelSpeed * (reel.surgeActive ? 0.22 : 1) * scale;
   } else {
     state.line.tension -= CONFIG.tensionFall * scale;
-    if (reel.surgeActive) state.line.progress -= CONFIG.fishPullback * resistance * scale;
+    if (reel.surgeActive) {
+      state.line.tension += CONFIG.surgeTension * resistance * scale;
+      state.line.progress -= CONFIG.fishPullback * resistance * scale;
+    }
   }
   state.line.tension = Math.max(0, Math.min(100, state.line.tension));
   state.line.progress = Math.max(0, Math.min(100, state.line.progress));
-  state.rod.bend = Math.min(1, state.line.tension / 100);
+  state.rod.bend = Math.min(1, state.line.tension / Math.max(1, tackle.maxTension));
   if (state.line.tension >= tackle.maxTension) {
     state.phase = PHASE.ESCAPED;
     state.result = { type: "broken", reason: "Леска не выдержала рывка рыбы." };
