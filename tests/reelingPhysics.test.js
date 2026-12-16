@@ -47,3 +47,13 @@ test("a strong fish surge gives roughly a one-second reaction window", () => {
   assert.equal(s.phase, "ESCAPED");
   assert.ok(elapsed >= 600 && elapsed <= 1200, `reaction window was ${elapsed}ms`);
 });
+
+
+test("reeling reaches a catch result when progress completes", () => {
+  const s = createGameState(); s.phase = "REELING";
+  s.line.progress = 99;
+  updateReeling(s, 200, true, () => 0.5);
+  assert.equal(s.phase, "CAUGHT");
+  assert.equal(s.result.type, "catch");
+  assert.equal(s.result.fish.name, "Карп");
+});
