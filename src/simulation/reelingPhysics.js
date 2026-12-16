@@ -1,4 +1,5 @@
 import { CONFIG, PHASE } from "../core/config.js";
+import { getLocation } from "../data/gameCatalog.js";
 
 export function updateRodFlex(state, dt) {
   const rod = state.rod || (state.rod = { bend: 0, targetBend: 0 });
@@ -34,7 +35,8 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
     reel.surgeActive = reel.surgeLeft > 0;
   } else reel.surgeActive = false;
 
-  const resistance = Math.max(0.5, fish.pullStrength || 1);
+  const location = getLocation(state.world?.activeLocationId);
+  const resistance = Math.max(0.5, fish.pullStrength || 1) * (1 + location.currentStrength * 0.35);
   if (pulling) {
     const surgeFactor = reel.surgeActive ? CONFIG.surgePullFactor : 1;
     state.line.tension += CONFIG.tensionRise * resistance * surgeFactor * scale;
