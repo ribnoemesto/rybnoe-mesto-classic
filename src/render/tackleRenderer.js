@@ -146,7 +146,9 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
     y: h * ((1.025 + profile.tipY) / 2 + bend * profile.bendY * 0.82)
   };
   const rodAssetKey = `rod.${profile.id}`;
-  const rodImage = assets?.get(rodAssetKey) || assets?.get("rod.basic");
+  // Never stretch one generic rod sprite across all models: an exact sprite is
+  // used only for its matching model; otherwise use its own tapered vector rig.
+  const rodImage = assets?.get(rodAssetKey);
   const buttAngle = Math.atan2(control.y - base.y, control.x - base.x);
 
   ctx.save();
@@ -162,7 +164,7 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
   ctx.stroke();
 
   if (rodImage && rodImage.complete && rodImage.naturalWidth > 0) {
-    drawRodSprite(ctx, rodImage, base, control, tip, h, { ...(assets?.geometry?.(assets?.get(rodAssetKey) ? rodAssetKey : "rod.basic") || {}), widthScale: profile.width });
+    drawRodSprite(ctx, rodImage, base, control, tip, h, { ...(assets?.geometry?.(rodAssetKey) || {}), widthScale: profile.width });
     ctx.strokeStyle = "rgba(223,203,159,0.68)";
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -172,8 +174,7 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
   } else {
     // Tapered multi-segment blank: the butt stays substantial and the tip
     // becomes progressively finer, rather than drawing one uniform thick stick.
-    const blankLength = Math.hypot(tip.x - base.x, tip.y - base.y);
-    const buttWidth = Math.max(5.2, h * 0.0105) * profile.width;
+      const buttWidth = Math.max(5.2, h * 0.0105) * profile.width;
     const tipWidth = Math.max(1.15, buttWidth * profile.tipScale);
     for (let i = 0; i < 52; i++) {
       const t0 = i / 52, t1 = (i + 1) / 52;
