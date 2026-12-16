@@ -1,33 +1,78 @@
 function quadraticPoint(t, p0, p1, p2) {
   const u = 1 - t;
-  return { x: u*u*p0.x + 2*u*t*p1.x + t*t*p2.x, y: u*u*p0.y + 2*u*t*p1.y + t*t*p2.y };
+  return {
+    x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
+    y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y
+  };
 }
-function drawBentRodSprite(ctx, image, base, control, tip, h, geometry = {}) {
-  const segments = 40;
+
+function drawRodSprite(ctx, image, base, control, tip, h, geometry = {}) {
+  const segments = 48;
   const buttY = Math.max(0, Math.min(1, geometry.buttY ?? 0.985));
   const tipY = Math.max(0, Math.min(1, geometry.tipY ?? 0.018));
   const sourceX = Math.max(0, Math.min(1, geometry.sourceX ?? 0.5));
   const sourceWidth = Math.max(0.05, Math.min(1, geometry.sourceWidth ?? 0.42));
-  const sourceLeft = (sourceX - sourceWidth / 2) * image.width;
-  const sourceWidthPx = sourceWidth * image.width;
-  const sourceHeight = Math.abs(buttY - tipY) * image.height;
-  const rodWidth = Math.max(14, Math.min(30, h * 0.042, Math.hypot(tip.x - base.x, tip.y - base.y) * sourceWidthPx / Math.max(1, sourceHeight)));
+  const sx = (sourceX - sourceWidth / 2) * image.width;
+  const sw = sourceWidth * image.width;
+  const sh = Math.abs(buttY - tipY) * image.height;
+  const length = Math.hypot(tip.x - base.x, tip.y - base.y);
+  const rodWidth = Math.max(5, Math.min(19, h * 0.025, length * sw / Math.max(1, sh)));
+
   for (let i = 0; i < segments; i++) {
     const a = quadraticPoint(i / segments, base, control, tip);
     const b = quadraticPoint((i + 1) / segments, base, control, tip);
     const dx = b.x - a.x, dy = b.y - a.y;
-    const segmentLength = Math.hypot(dx, dy) + 1.2;
-    const sourceY = buttY > tipY
-      ? buttY * image.height - (i + 1) * sourceHeight / segments
-      : buttY * image.height + i * sourceHeight / segments;
-    const safeY = Math.max(0, Math.min(image.height - 1, sourceY));
-    const sliceHeight = Math.min(image.height - safeY, sourceHeight / segments + 1);
-    ctx.save(); ctx.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
+    const segmentLength = Math.hypot(dx, dy) + 1;
+    const rawY = buttY > tipY
+      ? buttY * image.height - (i + 1) * sh / segments
+      : buttY * image.height + i * sh / segments;
+    const sy = Math.max(0, Math.min(image.height - 1, rawY));
+    const sliceH = Math.max(1, Math.min(image.height - sy, sh / segments + 1));
+    ctx.save();
+    ctx.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
     ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
-    ctx.drawImage(image, sourceLeft, safeY, sourceWidthPx, sliceHeight, -rodWidth / 2, -segmentLength / 2, rodWidth, segmentLength);
+    ctx.drawImage(image, sx, sy, sw, sliceH, -rodWidth / 2, -segmentLength / 2, rodWidth, segmentLength);
     ctx.restore();
   }
 }
+
+function drawReel(ctx, base, angle, h) {
+  ctx.save();
+  ctx.translate(base.x - 9, base.y - 7);
+  ctx.rotate(angle + Math.PI / 2);
+  const reelScale = Math.max(0.72, Math.min(1, h / 720));
+  ctx.scale(reelScale, reelScale);
+  const body = ctx.createLinearGradient(-18, 0, 18, 0);
+  body.addColorStop(0, "#252b2a");
+  body.addColorStop(0.5, "#a28a61");
+  body.addColorStop(1, "#303633");
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.roundRect(-13, -45, 26, 39, 7);
+  ctx.fill();
+  ctx.strokeStyle = "#d3bd8c";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(0, -47, 17, 8, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "#252c2a";
+  ctx.beginPath();
+  ctx.arc(0, -47, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#bca477";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(11, -24);
+  ctx.lineTo(28, -14);
+  ctx.lineTo(31, -8);
+  ctx.stroke();
+  ctx.fillStyle = "#72563b";
+  ctx.beginPath();
+  ctx.arc(32, -7, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawBobber(ctx, image, x, surfaceY, height, submerge) {
   const immersion = Math.max(0, Math.min(1, submerge || 0));
   const width = Math.max(13, height * 0.78);
@@ -35,64 +80,148 @@ function drawBobber(ctx, image, x, surfaceY, height, submerge) {
   const visibleRatio = 1 - immersion * 0.82;
   const visibleHeight = fullHeight * visibleRatio;
   const top = surfaceY - visibleHeight;
-  ctx.save(); ctx.beginPath(); ctx.rect(x - width, -2, width * 2, Math.max(0, surfaceY + 2)); ctx.clip();
-  if (image) {
-    ctx.drawImage(image, 0, 0, image.width, image.height * visibleRatio, x - width / 2, top, width, visibleHeight);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x - width, -2, width * 2, Math.max(0, surfaceY + 2));
+  ctx.clip();
+  if (image && image.complete && image.naturalWidth > 0) {
+    ctx.drawImage(image, 0, 0, image.width, image.height * visibleRatio,
+      x - width / 2, top, width, visibleHeight);
   } else {
     ctx.translate(x, top);
-    ctx.fillStyle = "#e9dfc2"; ctx.beginPath(); ctx.ellipse(0, visibleHeight * .55, width * .28, visibleHeight * .48, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#c74636"; ctx.fillRect(-width * .22, 0, width * .44, visibleHeight * .35);
-    ctx.fillStyle = "#f5eee0"; ctx.fillRect(-width * .22, visibleHeight * .35, width * .44, visibleHeight * .65);
+    ctx.fillStyle = "#e9dfc2";
+    ctx.beginPath();
+    ctx.ellipse(0, visibleHeight * 0.55, width * 0.28, visibleHeight * 0.48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#c74636";
+    ctx.fillRect(-width * 0.22, 0, width * 0.44, visibleHeight * 0.35);
+    ctx.fillStyle = "#f5eee0";
+    ctx.fillRect(-width * 0.22, visibleHeight * 0.35, width * 0.44, visibleHeight * 0.65);
   }
   ctx.restore();
-  ctx.save(); ctx.strokeStyle = "rgba(220,239,226," + (0.5 - immersion * 0.16) + ")"; ctx.lineWidth = 1;
-  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(x, surfaceY + 2, 8 + i * 7 + immersion * 5, 2 + i * .7, 0, 0, Math.PI * 2); ctx.stroke(); }
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(220,239,226," + (0.5 - immersion * 0.16) + ")";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.ellipse(x, surfaceY + 2, 8 + i * 7 + immersion * 5, 2 + i * 0.7, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   ctx.restore();
 }
+
 export function drawTackle(ctx, w, h, state, now = 0, assets) {
   const bend = Math.max(0, Math.min(1, state.rod.bend || 0));
+  // The butt stays anchored at the lower-right edge; only the upper blank flexes left.
   const base = { x: w * 0.985, y: h * 1.025 };
-  const tip = { x: w * (0.70 - bend * 0.105), y: h * (0.32 + bend * 0.12) };
-  const control = { x: w * (0.87 - bend * 0.075), y: h * (0.64 + bend * 0.10) };
+  const tip = {
+    x: w * (0.705 - bend * 0.125),
+    y: h * (0.315 + bend * 0.145)
+  };
+  const control = {
+    x: w * (0.865 - bend * 0.105),
+    y: h * (0.635 + bend * 0.105)
+  };
   const rodImage = assets?.get("rod.basic");
-  ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.strokeStyle = "rgba(4,14,14,.42)"; ctx.lineWidth = 13;
-  ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y); ctx.stroke();
-  if (rodImage) {
-    drawBentRodSprite(ctx, rodImage, base, control, tip, h, assets?.geometry?.("rod.basic"));
-    ctx.strokeStyle = "rgba(223,203,159,.72)"; ctx.lineWidth = 1.15;
-    ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y); ctx.stroke();
+  const buttAngle = Math.atan2(control.y - base.y, control.x - base.x);
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Subtle shadow gives the blank separation from the background.
+  ctx.strokeStyle = "rgba(4,14,14,0.38)";
+  ctx.lineWidth = 12;
+  ctx.beginPath();
+  ctx.moveTo(base.x, base.y);
+  ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y);
+  ctx.stroke();
+
+  if (rodImage && rodImage.complete && rodImage.naturalWidth > 0) {
+    drawRodSprite(ctx, rodImage, base, control, tip, h, assets?.geometry?.("rod.basic"));
+    ctx.strokeStyle = "rgba(223,203,159,0.68)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(base.x, base.y);
+    ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y);
+    ctx.stroke();
   } else {
     const shaft = ctx.createLinearGradient(base.x, base.y, tip.x, tip.y);
-    shaft.addColorStop(0, "#30251d"); shaft.addColorStop(.18, "#96734d"); shaft.addColorStop(.48, "#343b35"); shaft.addColorStop(1, "#b9a77d");
-    ctx.strokeStyle = shaft; ctx.lineWidth = 8.5; ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y); ctx.stroke();
-    ctx.strokeStyle = "rgba(225,205,157,.75)"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(base.x - 2, base.y); ctx.quadraticCurveTo(control.x - 2, control.y, tip.x, tip.y); ctx.stroke();
+    shaft.addColorStop(0, "#30251d");
+    shaft.addColorStop(0.18, "#96734d");
+    shaft.addColorStop(0.48, "#343b35");
+    shaft.addColorStop(1, "#c2b28a");
+    ctx.strokeStyle = shaft;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(base.x, base.y);
+    ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(225,205,157,0.72)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(base.x - 1.5, base.y);
+    ctx.quadraticCurveTo(control.x - 1.5, control.y, tip.x, tip.y);
+    ctx.stroke();
   }
-  ctx.save(); ctx.translate(base.x - 10, base.y - 4);\n  const buttAngle = Math.atan2(control.y - base.y, control.x - base.x);\n  ctx.rotate(buttAngle + Math.PI / 2);
-  const grip = ctx.createLinearGradient(-10, 0, 10, 0); grip.addColorStop(0, "#211d19"); grip.addColorStop(.5, "#98724d"); grip.addColorStop(1, "#30271f");
-  ctx.fillStyle = grip; ctx.beginPath(); ctx.roundRect(-10, -102, 20, 102, 7); ctx.fill();
-  ctx.strokeStyle = "#d2b77c"; ctx.lineWidth = 2; for (let y = -78; y < -12; y += 13) { ctx.beginPath(); ctx.moveTo(-8, y); ctx.lineTo(8, y); ctx.stroke(); }
-  ctx.fillStyle = "#202b2b"; ctx.beginPath(); ctx.ellipse(0, -116, 23, 16, -.25, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#9c8052"; ctx.beginPath(); ctx.ellipse(-2, -117, 14, 10, -.25, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = "#d7c18e"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(-2, -117, 8, 6, -.25, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = "#252b28"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(14, -111); ctx.lineTo(30, -94); ctx.stroke();
-  ctx.fillStyle = "#765638"; ctx.beginPath(); ctx.arc(31, -92, 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-  for (let i = 1; i <= 6; i++) {
-    const p = quadraticPoint(i / 7, base, control, tip); ctx.strokeStyle = "#d6c394"; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(2, h * .004), 0, Math.PI * 2); ctx.stroke();
+
+  // Handle and reel remain attached to the butt and do not stretch with the flex.
+  ctx.save();
+  ctx.translate(base.x - 8, base.y - 2);
+  ctx.rotate(buttAngle + Math.PI / 2);
+  const grip = ctx.createLinearGradient(-9, 0, 9, 0);
+  grip.addColorStop(0, "#211d19");
+  grip.addColorStop(0.5, "#98724d");
+  grip.addColorStop(1, "#30271f");
+  ctx.fillStyle = grip;
+  ctx.beginPath();
+  ctx.roundRect(-8, -91, 16, 91, 5);
+  ctx.fill();
+  ctx.strokeStyle = "#d2b77c";
+  ctx.lineWidth = 1.6;
+  for (let y = -73; y < -12; y += 12) {
+    ctx.beginPath();
+    ctx.moveTo(-7, y);
+    ctx.lineTo(7, y);
+    ctx.stroke();
   }
+  ctx.restore();
+  drawReel(ctx, base, buttAngle, h);
+
+  // Guides follow the actual curved centreline, not a straight reference line.
+  for (let i = 1; i <= 7; i++) {
+    const p = quadraticPoint(i / 8, base, control, tip);
+    const radius = Math.max(1.7, h * (0.0022 - i * 0.00012));
+    ctx.strokeStyle = "#d6c394";
+    ctx.lineWidth = Math.max(1, radius * 0.55);
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, radius * 0.82, radius * 1.18, Math.atan2(tip.y - base.y, tip.x - base.x), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   if (state.phase !== "READY") {
     const active = state.phase === "PRE_BITE" || state.phase === "BITE";
-    const wiggle = active ? Math.sin(now * .035) * (state.phase === "BITE" ? 3.5 : 1.8) * (state.float.twitch || 0) : 0;
+    const wiggle = active
+      ? Math.sin(now * 0.035) * (state.phase === "BITE" ? 3.5 : 1.8) * (state.float.twitch || 0)
+      : 0;
     const fx = state.float.x * w + (state.float.drift || 0) + wiggle;
     const surfaceY = state.float.y * h + (state.float.bob || 0);
     const immersion = Math.max(0, Math.min(1, state.float.submerge || 0));
-    const fy = surfaceY + immersion * h * .018;
-    const slack = state.phase === "WAITING" || state.phase === "PRE_BITE" ? h * .04 : Math.max(0, h * .04 - state.line.tension * h * .00034);
-    ctx.strokeStyle = state.line.tension > 55 ? "rgba(255,232,190,.98)" : "rgba(239,236,213,.88)";
+    const fy = surfaceY + immersion * h * 0.018;
+    const slack = state.phase === "WAITING" || state.phase === "PRE_BITE"
+      ? h * 0.04
+      : Math.max(0, h * 0.04 - state.line.tension * h * 0.00034);
+
+    ctx.strokeStyle = state.line.tension > 55 ? "rgba(255,232,190,0.98)" : "rgba(239,236,213,0.88)";
     ctx.lineWidth = state.line.tension > 55 ? 1.7 : 1.1;
-    ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.quadraticCurveTo((tip.x + fx) / 2, (tip.y + surfaceY) / 2 + slack, fx, fy); ctx.stroke();
-    drawBobber(ctx, assets?.get("bobber.classic"), fx, surfaceY, h * .026, immersion);
+    ctx.beginPath();
+    ctx.moveTo(tip.x, tip.y);
+    ctx.quadraticCurveTo((tip.x + fx) / 2, (tip.y + surfaceY) / 2 + slack, fx, fy);
+    ctx.stroke();
+    drawBobber(ctx, assets?.get("bobber.classic"), fx, surfaceY, h * 0.026, immersion);
   }
+
   ctx.restore();
 }
