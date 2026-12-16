@@ -35,7 +35,7 @@ test("catch is recorded once and sale updates wallet and keepnet",()=>{
   assert.ok(first);assert.equal(second,null);assert.equal(s.inventory.keepnet.length,1);
   const balance=s.economy.silver;
   assert.equal(sellCatch(s,first.entry.id).ok,true);
-  assert.equal(s.economy.silver,balance+100);assert.equal(s.inventory.keepnet.length,0);
+  assert.equal(s.economy.silver,balance+Math.round(first.entry.weight*40));assert.equal(s.inventory.keepnet.length,0);
 });
 test("profile icon can only be selected from the catalogue",()=>{
   const s=state();assert.equal(setProfileIcon(s,"angler-03").ok,true);
