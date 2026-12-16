@@ -1,5 +1,6 @@
-const STORAGE_KEY = "rybnoe-mesto-classic:save:v1";
-const SAVE_VERSION = 1;
+const STORAGE_KEY = "rybnoe-mesto-classic:save:v2";
+const LEGACY_STORAGE_KEY = "rybnoe-mesto-classic:save:v1";
+const SAVE_VERSION = 2;
 const finite = (value, fallback) => Number.isFinite(value) ? value : fallback;
 function getStorage() {
   try { return globalThis.localStorage; } catch { return null; }
@@ -8,19 +9,9 @@ function getStorage() {
 export function saveGameState(state, storage = getStorage()) {
   if (!storage) return false;
   try {
-    const payload = {
-      version: SAVE_VERSION,
-      savedAt: Date.now(),
-      state: {
-        phase: state.phase, elapsed: state.elapsed, nextBiteAt: state.nextBiteAt,
-        phaseElapsed: state.phaseElapsed,
-        float: { ...state.float }, line: { ...state.line }, rod: { ...state.rod },
-        tackle: { ...state.tackle }, fish: { ...state.fish }, reeling: { ...state.reeling },
-        result: state.result ? JSON.parse(JSON.stringify(state.result)) : null,
-        lastRipple: state.lastRipple ? { ...state.lastRipple } : null
-      }
-    };
-    storage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    const snapshot = JSON.parse(JSON.stringify(state));
+    snapshot.ui = { activePanel: null, notice: null };
+    storage.setItem(STORAGE_KEY, JSON.stringify({ version: SAVE_VERSION, savedAt: Date.now(), state: snapshot }));
     return true;
   } catch { return false; }
 }
@@ -29,10 +20,10 @@ export function loadGameState(createGameState, storage = getStorage()) {
   const fresh = createGameState();
   if (!storage) return fresh;
   try {
-    const raw = storage.getItem(STORAGE_KEY);
+    const raw = storage.getItem(STORAGE_KEY) || storage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return fresh;
     const saved = JSON.parse(raw);
-    if (saved?.version !== SAVE_VERSION || !saved.state) return fresh;
+    if (![1, SAVE_VERSION].includes(saved?.version) || !saved.state) return fresh;
     const s = saved.state;
     const allowed = new Set(["READY","WAITING","PRE_BITE","BITE","REELING","CAUGHT","ESCAPED"]);
     if (!allowed.has(s.phase)) return fresh;
@@ -47,6 +38,11 @@ export function loadGameState(createGameState, storage = getStorage()) {
       tackle: { ...fresh.tackle, ...(s.tackle || {}) },
       fish: { ...fresh.fish, ...(s.fish || {}) },
       reeling: { ...fresh.reeling, ...(s.reeling || {}) },
+      economy: { ...fresh.economy, ...(s.economy || {}) },
+      inventory: { ...fresh.inventory, ...(s.inventory || {}) },
+      world: { ...fresh.world, ...(s.world || {}) },
+      profile: { ...fresh.profile, ...(s.profile || {}), stats: { ...fresh.profile.stats, ...(s.profile?.stats || {}) } },
+      ui: { activePanel: null, notice: null },
       result: s.result || null,
       lastRipple: s.lastRipple || null
     };
@@ -54,5 +50,5 @@ export function loadGameState(createGameState, storage = getStorage()) {
 }
 
 export function clearSavedGame(storage = getStorage()) {
-  try { storage?.removeItem(STORAGE_KEY); } catch {}
+  try { storage?.removeItem(STORAGE_KEY); storage?.removeItem(LEGACY_STORAGE_KEY); } catch {}
 }
