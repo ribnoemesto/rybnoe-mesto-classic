@@ -144,7 +144,7 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
     x: w * ((0.985 + profile.tipX) / 2 - bend * profile.bendX * 0.82),
     y: h * ((1.025 + profile.tipY) / 2 + bend * profile.bendY * 0.82)
   };
-  const rodImage = assets?.get("rod.basic");
+  const rodAssetKey = `rod.${profile.id}`;\n  const rodImage = assets?.get(rodAssetKey) || assets?.get("rod.basic");
   const buttAngle = Math.atan2(control.y - base.y, control.x - base.x);
 
   ctx.save();
@@ -160,7 +160,7 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
   ctx.stroke();
 
   if (rodImage && rodImage.complete && rodImage.naturalWidth > 0) {
-    drawRodSprite(ctx, rodImage, base, control, tip, h, assets?.geometry?.("rod.basic"));
+    drawRodSprite(ctx, rodImage, base, control, tip, h, assets?.geometry?.(assets?.get(rodAssetKey) ? rodAssetKey : "rod.basic"));
     ctx.strokeStyle = "rgba(223,203,159,0.68)";
     ctx.lineWidth = 1;
     ctx.beginPath();
