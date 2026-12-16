@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createGameState } from "../src/state/gameState.js";
-import { ensureProgressionState, buyRod, buyBait, selectRod, selectBait, changeLocation, awardExperience, registerCatch, sellCatch, setProfileIcon } from "../src/services/gameActions.js";
+import { ensureProgressionState, buyRod, buyBait, selectRod, selectBait, consumeActiveBait, repairRod, changeLocation, awardExperience, registerCatch, sellCatch, setProfileIcon } from "../src/services/gameActions.js";
 import { RODS, LOCATIONS } from "../src/data/gameCatalog.js";
 
 function state(){return ensureProgressionState(createGameState());}
@@ -40,4 +40,20 @@ test("catch is recorded once and sale updates wallet and keepnet",()=>{
 test("profile icon can only be selected from the catalogue",()=>{
   const s=state();assert.equal(setProfileIcon(s,"angler-03").ok,true);
   assert.equal(setProfileIcon(s,"not-an-icon").ok,false);
+});
+
+test("casting consumes one active bait and fails when stock is empty",()=>{
+  const s=state();
+  assert.equal(consumeActiveBait(s).remaining,19);
+  s.inventory.baits.find(x=>x.id==="bait-worm").quantity=0;
+  assert.equal(consumeActiveBait(s).ok,false);
+});
+test("rod wear reduces its working load and can be repaired",()=>{
+  const s=state();s.inventory.rods[0].durability=50;
+  ensureProgressionState(s);
+  assert.ok(s.tackle.maxTension<RODS[0].maxTension);
+  s.economy.silver=1000;
+  assert.equal(repairRod(s,"rod-01").ok,true);
+  assert.equal(s.inventory.rods[0].durability,RODS[0].durability);
+  assert.equal(s.tackle.maxTension,RODS[0].maxTension);
 });
