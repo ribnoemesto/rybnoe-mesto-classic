@@ -20,7 +20,7 @@ export function ensureProgressionState(state) {
   state.profile.level = Math.max(1,Number(state.profile.level)||1);
   state.profile.xp = Math.max(0,Number(state.profile.xp)||0);
   state.profile.stats ||= {caught:0,sold:0,totalWeight:0,largestCatch:0,locationsVisited:1};
-  state.ui ||= {activePanel:null};
+  state.ui ||= {activePanel:null,notice:null};
   applyActiveRod(state);
   return state;
 }
@@ -28,7 +28,7 @@ export function ensureProgressionState(state) {
 export function xpForNextLevel(level) { return 100 + Math.max(0,level-1)*75; }
 export function awardExperience(state, amount) {
   ensureProgressionState(state);
-  let gained=Math.max(0,Math.floor(Number(amount)||0));
+  const gained=Math.max(0,Math.floor(Number(amount)||0));
   state.profile.xp += gained;
   while(state.profile.xp>=xpForNextLevel(state.profile.level)) {
     state.profile.xp-=xpForNextLevel(state.profile.level);
@@ -43,11 +43,13 @@ export function awardExperience(state, amount) {
 export function applyActiveRod(state) {
   const rod=getRod(state.inventory?.activeRodId);
   state.tackle ||= {};
+  const owned=state.inventory?.rods?.find(item=>item.id===rod.id);
+  const condition=Math.max(0,Math.min(1,(owned?.durability??rod.durability)/rod.durability));
   state.tackle.rodVisualId=rod.visualId;
-  state.tackle.maxTension=rod.maxTension;
-  state.tackle.rodStrength=rod.rodStrength;
-  state.tackle.pullSpeed=rod.pullSpeed;
   state.tackle.rodId=rod.id;
+  state.tackle.maxTension=rod.maxTension*(0.55+condition*0.45);
+  state.tackle.rodStrength=rod.rodStrength*(0.7+condition*0.3);
+  state.tackle.pullSpeed=rod.pullSpeed*(0.65+condition*0.35);
   return rod;
 }
 export function selectRod(state, rodId) {
@@ -55,6 +57,7 @@ export function selectRod(state, rodId) {
   if(state.phase===PHASE.REELING) return {ok:false,reason:"Нельзя менять удилище во время вываживания."};
   const owned=state.inventory.rods.find(item=>item.id===rodId);
   if(!owned) return {ok:false,reason:"Этого удилища нет в рюкзаке."};
+  if(owned.durability<=0) return {ok:false,reason:"Удилище изношено — сначала восстанови его."};
   state.inventory.activeRodId=rodId; applyActiveRod(state);
   return {ok:true};
 }
@@ -65,6 +68,13 @@ export function selectBait(state,baitId) {
   if(!stack || stack.quantity<1) return {ok:false,reason:"Эта наживка закончилась."};
   state.inventory.activeBaitId=baitId;
   return {ok:true};
+}
+export function consumeActiveBait(state) {
+  ensureProgressionState(state);
+  const stack=state.inventory.baits.find(item=>item.id===state.inventory.activeBaitId);
+  if(!stack || stack.quantity<1) return {ok:false,reason:"Наживка закончилась. Купи новую в магазине."};
+  stack.quantity-=1;
+  return {ok:true,remaining:stack.quantity};
 }
 export function buyRod(state,rodId) {
   ensureProgressionState(state);
@@ -77,6 +87,19 @@ export function buyRod(state,rodId) {
   state.economy.silver-=rod.price;
   state.inventory.rods.push({id:rod.id,durability:rod.durability});
   return {ok:true};
+}
+export function repairRod(state,rodId) {
+  ensureProgressionState(state);
+  if(state.phase===PHASE.REELING) return {ok:false,reason:"Нельзя обслуживать снасти во время вываживания."};
+  const owned=state.inventory.rods.find(item=>item.id===rodId);
+  if(!owned) return {ok:false,reason:"Удилище не найдено в рюкзаке."};
+  const definition=getRod(rodId), missing=definition.durability-Math.max(0,owned.durability);
+  if(missing<=0) return {ok:false,reason:"Удилище уже полностью исправно."};
+  const cost=Math.ceil(missing*2);
+  if(state.economy.silver<cost) return {ok:false,reason:`Для ремонта нужно ${cost} серебра.`};
+  state.economy.silver-=cost; owned.durability=definition.durability;
+  if(state.inventory.activeRodId===rodId) applyActiveRod(state);
+  return {ok:true,cost};
 }
 export function buyBait(state,baitId,quantity=10) {
   ensureProgressionState(state);
@@ -113,12 +136,28 @@ export function registerCatch(state) {
   ensureProgressionState(state);
   const result=state.result;
   if(state.phase!==PHASE.CAUGHT || !result?.fish || result.registered) return null;
-  const fish=result.fish, weight=Math.max(0,Number(fish.weight)||0);
-  const entry={id:`catch-${Date.now()}-${state.profile.stats.caught+1}`,name:fish.name||"Рыба",assetKey:fish.assetKey||null,weight,pricePerKg:Number(fish.pricePerKg)||35,price:Math.round(weight*(Number(fish.pricePerKg)||35)),xp:Math.max(1,Math.floor(Number(fish.xp)||weight*12)),locationId:state.world.activeLocationId,caughtAt:Date.now(),trophy:weight>=5};
+  const fish=result.fish, location=getLocation(state.world.activeLocationId);
+  const weight=Math.max(0,Number(fish.weight)||0)*location.trophyMultiplier;
+  const pricePerKg=Number(fish.pricePerKg)||35;
+  const entry={
+    id:`catch-${Date.now()}-${state.profile.stats.caught+1}`,
+    name:fish.name||"Рыба",assetKey:fish.assetKey||null,weight,
+    pricePerKg,price:Math.round(weight*pricePerKg),
+    xp:Math.max(1,Math.floor(Number(fish.xp)||weight*12)),
+    locationId:state.world.activeLocationId,caughtAt:Date.now(),trophy:weight>=5
+  };
   state.inventory.keepnet.push(entry);
   state.profile.stats.caught+=1;
   state.profile.stats.totalWeight+=weight;
   state.profile.stats.largestCatch=Math.max(state.profile.stats.largestCatch,weight);
+  const activeRod=state.inventory.rods.find(item=>item.id===state.inventory.activeRodId);
+  if(activeRod) {
+    const definition=getRod(activeRod.id);
+    activeRod.durability=Math.max(0,activeRod.durability-Math.max(.5,weight*.35+(fish.pullStrength||1)*.4));
+    applyActiveRod(state);
+    if(activeRod.durability<=0) state.ui.notice="Удилище износилось. Восстанови его в рюкзаке.";
+    if(activeRod.durability>definition.durability) activeRod.durability=definition.durability;
+  }
   const xp=awardExperience(state,entry.xp);
   result.registered=true; result.keepnetId=entry.id;
   return {entry,xp};
