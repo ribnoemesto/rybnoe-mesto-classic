@@ -14,10 +14,17 @@ test("each rod profile has valid geometry and guide count", () => {
     assert.ok(profile.bendX > 0 && profile.bendY > 0);
     assert.ok(profile.guides >= 6 && profile.guides <= 10);
     assert.ok(profile.width > 0 && profile.width <= 1.2);
+    assert.ok(profile.tipScale > 0 && profile.tipScale < 0.3);
+    assert.ok(profile.bendPower >= 0.8 && profile.bendPower <= 1.4);
   }
 });
 
 test("rod profiles have distinct resting geometry", () => {
   const restingTips = new Set(ROD_VISUAL_PROFILES.map(profile => profile.tipX));
   assert.equal(restingTips.size, 9);
+});
+
+test("all nine rods have distinct flex actions", () => {
+  const actions = new Set(ROD_VISUAL_PROFILES.map(profile => profile.bendPower));
+  assert.equal(actions.size, 9);
 });
