@@ -18,7 +18,7 @@ test("buying and selecting a rod updates the shared tackle contract",()=>{
   assert.equal(s.tackle.pullSpeed,RODS[9].pullSpeed);
 });
 test("bait purchases, selection and stock are consistent",()=>{
-  const s=state();s.economy.silver=1000;
+  const s=state();s.profile.level=3;s.economy.silver=1000;
   assert.equal(buyBait(s,"bait-corn",10).ok,true);
   assert.equal(selectBait(s,"bait-corn").ok,true);
   assert.equal(s.inventory.baits.find(x=>x.id==="bait-corn").quantity,10);
