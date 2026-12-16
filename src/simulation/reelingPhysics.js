@@ -37,8 +37,11 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
 
   // Rod flex follows line tension with a damped response instead of snapping instantly.
   const tensionRatio = Math.max(0, Math.min(1, state.line.tension / Math.max(1, tackle.maxTension)));
-  state.rod.targetBend = Math.pow(tensionRatio, 1.18);
-  const bendResponse = 1 - Math.exp(-Math.max(0, dt) / 165);
+  // The blank starts flexing early under load, reacts faster to a fish surge,
+  // and recovers more slowly when tension is released.
+  state.rod.targetBend = Math.pow(tensionRatio, 0.92);
+  const responseTime = state.rod.targetBend > state.rod.bend ? 125 : 245;
+  const bendResponse = 1 - Math.exp(-Math.max(0, dt) / responseTime);
   state.rod.bend += (state.rod.targetBend - state.rod.bend) * bendResponse;
   state.rod.bend = Math.max(0, Math.min(1, state.rod.bend));
 
