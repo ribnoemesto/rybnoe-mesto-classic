@@ -68,3 +68,5 @@ html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#183e
 .game-panel .profile-icons button.selected{border-color:#f0d18c;background:linear-gradient(180deg,#c4a367,#79603b);color:#1b211a}
 .nav-notice{position:absolute;top:54px;right:10px;max-width:min(340px,calc(100vw - 20px));padding:7px 10px;border:1px solid #cbb47e77;border-radius:7px;background:rgba(21,37,30,.94);font-size:10px;pointer-events:none;box-shadow:0 3px 12px #0005}
 @media(max-width:600px){.game-nav{top:auto;right:8px;left:8px;bottom:calc(54px + env(safe-area-inset-bottom));justify-content:center;gap:4px}.game-nav button{flex:1;padding:6px 4px;font-size:10px}.nav-currency{font-size:9px;padding:6px}.game-panel{top:auto;bottom:calc(91px + env(safe-area-inset-bottom));left:8px;right:8px;width:auto;max-height:65vh}.nav-notice{top:58px;left:50%;right:auto;transform:translateX(-50%);text-align:center}}
+
+.nav-item-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto}.game-panel .nav-item-actions button{padding:4px 6px;font-size:9px}
