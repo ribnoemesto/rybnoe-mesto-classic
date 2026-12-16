@@ -1,4 +1,4 @@
-// Nine distinct visual rigs. These are presentation-only: gameplay stats remain untouched.
+// Ten distinct visual rigs. These are presentation-only: gameplay stats remain untouched.
 export const ROD_VISUAL_PROFILES = Object.freeze([
   { id: "rod-01", tipX: 0.735, tipY: 0.305, bendX: 0.112, bendY: 0.132, width: 1.12, tipScale: 0.16, bendPower: 0.88, guides: 6, colors: ["#493321", "#a47b4d", "#d4bd8a"], grip: "#5a402b" },
   { id: "rod-02", tipX: 0.722, tipY: 0.298, bendX: 0.119, bendY: 0.138, width: 1.02, tipScale: 0.145, bendPower: 0.94, guides: 7, colors: ["#292d2a", "#68735e", "#c2c7a0"], grip: "#343b35" },
