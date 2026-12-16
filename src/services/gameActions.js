@@ -13,6 +13,7 @@ export function ensureProgressionState(state) {
   state.inventory.activeBaitId ||= "bait-worm";
   state.world ||= {activeLocationId:"loc-01",unlockedLocationIds:["loc-01"],visitedLocationIds:["loc-01"]};
   state.world.unlockedLocationIds ||= ["loc-01"];
+  state.world.visitedLocationIds ||= [state.world.activeLocationId || "loc-01"];
   state.world.activeLocationId ||= "loc-01";
   state.profile ||= {};
   state.profile.name ||= "Рыбак";
@@ -122,6 +123,8 @@ export function changeLocation(state,locationId) {
   if(!state.world.unlockedLocationIds.includes(locationId)) return {ok:false,reason:`Локация откроется на ${location.requiredLevel}-м уровне.`};
   if(state.world.activeLocationId!==locationId) {
     state.world.activeLocationId=locationId;
+    if(!state.world.visitedLocationIds.includes(locationId)) state.world.visitedLocationIds.push(locationId);
+    state.profile.stats.locationsVisited=state.world.visitedLocationIds.length;
     state.profile.stats.locationsVisited=Math.max(state.profile.stats.locationsVisited||0,state.world.unlockedLocationIds.length);
   }
   return {ok:true,location};
