@@ -11,7 +11,7 @@ import { renderCatchModal } from "./ui/catchModalView.js";
 import { renderNavigation, handleNavigationClick } from "./ui/navigationView.js";
 import { getLocation } from "./data/gameCatalog.js";
 import {
-  ensureProgressionState, buyRod, buyBait, selectRod, selectBait,
+  ensureProgressionState, buyRod, buyBait, selectRod, selectBait, consumeActiveBait, repairRod,
   changeLocation, setProfileIcon, registerCatch, sellCatch
 } from "./services/gameActions.js";
 import "./style.css";
@@ -37,7 +37,7 @@ function resize() {
   canvas.style.height = innerHeight + "px";
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-function castLine() {
+function castLine() {\n  const baitResult = consumeActiveBait(state);\n  if (!baitResult.ok) { state.ui.notice = baitResult.reason; return false; }\n  state.ui.notice = "Наживка использована · осталось: " + baitResult.remaining;
   stopPulling();
   state.line.tension = 0; state.line.progress = 0; state.rod.bend = 0; state.rod.targetBend = 0;
   state.float.x = 0.43; state.float.y = 0.68; state.float.baseY = 0.68;
