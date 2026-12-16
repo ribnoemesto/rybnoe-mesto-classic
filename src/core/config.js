@@ -10,6 +10,6 @@ export const CONFIG = Object.freeze({
   // Натяжение за кадр: спокойная тяга и более сильный, но контролируемый рывок.
   tensionRise: 0.18, tensionFall: 0.48,
   surgeMinMs: 1800, surgeMaxMs: 3300, surgeDurationMs: 720,
-  surgeTension: 0.12, surgePullFactor: 2.5,
+  surgeTension: 0.12, surgePullFactor: 2.7,
   fishPullback: 0.035, breakAt: 100
 });
