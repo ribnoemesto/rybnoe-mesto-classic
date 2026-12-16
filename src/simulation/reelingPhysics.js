@@ -1,7 +1,40 @@
 import { CONFIG, PHASE } from "../core/config.js";
 
+/**
+ * Convert line load into a smooth blank deflection.
+ * A rod begins to flex before the line reaches its limit; stronger rods
+ * flex less under the same load. The damped spring keeps the tip from snapping.
+ */
+export function updateRodFlex(state, dt) {
+  const rod = state.rod || (state.rod = { bend: 0, targetBend: 0 });
+  const line = state.line || { tension: 0 };
+  const tackle = state.tackle || { maxTension: 100, rodStrength: 1 };
+
+  const lineLimit = Math.max(1, tackle.maxTension || 100);
+  const strength = Math.max(0.65, Math.min(1.8, tackle.rodStrength || 1));
+  const load = Math.max(0, Math.min(1.25, (line.tension || 0) / lineLimit));
+
+  // The blank starts loading gently, then gains curvature progressively.
+  const normalizedLoad = Math.min(1, load / strength);
+  rod.targetBend = Math.max(0, Math.min(1, Math.pow(normalizedLoad, 1.22)));
+
+  // A damped spring gives a quick response to a fish run and a softer recovery.
+  const current = Math.max(0, Math.min(1, rod.bend || 0));
+  const rising = rod.targetBend > current;
+  const responseMs = rising ? 105 : 285;
+  const alpha = 1 - Math.exp(-Math.max(0, dt) / responseMs);
+  rod.bend = current + (rod.targetBend - current) * alpha;
+
+  // Never leave a stale bend after a catch, escape, or return to waiting.
+  if (Math.abs(rod.targetBend - rod.bend) < 0.001) rod.bend = rod.targetBend;
+}
+
 export function updateReeling(state, dt, pulling, random = Math.random) {
+  // Flex is updated on every simulation tick, including the transition out of
+  // REELING, so the rod can visibly unload after a catch or line break.
+  updateRodFlex(state, dt);
   if (state.phase !== PHASE.REELING) return;
+
   const fish = state.fish, tackle = state.tackle, reel = state.reeling;
   const scale = dt / 16.667;
   reel.surgeIn -= dt;
@@ -35,15 +68,9 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
   state.line.tension = Math.max(0, Math.min(100, state.line.tension));
   state.line.progress = Math.max(0, Math.min(100, state.line.progress));
 
-  // Rod flex follows line tension with a damped response instead of snapping instantly.
-  const tensionRatio = Math.max(0, Math.min(1, state.line.tension / Math.max(1, tackle.maxTension)));
-  // The blank starts flexing early under load, reacts faster to a fish surge,
-  // and recovers more slowly when tension is released.
-  state.rod.targetBend = Math.pow(tensionRatio, 0.92);
-  const responseTime = state.rod.targetBend > state.rod.bend ? 125 : 245;
-  const bendResponse = 1 - Math.exp(-Math.max(0, dt) / responseTime);
-  state.rod.bend += (state.rod.targetBend - state.rod.bend) * bendResponse;
-  state.rod.bend = Math.max(0, Math.min(1, state.rod.bend));
+  // Recalculate immediately after load changes so the visual bend follows
+  // the same frame as the tension gauge.
+  updateRodFlex(state, dt);
 
   if (state.line.tension >= tackle.maxTension) {
     state.phase = PHASE.ESCAPED;
