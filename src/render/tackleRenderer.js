@@ -144,7 +144,8 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
     x: w * ((0.985 + profile.tipX) / 2 - bend * profile.bendX * 0.82),
     y: h * ((1.025 + profile.tipY) / 2 + bend * profile.bendY * 0.82)
   };
-  const rodAssetKey = `rod.${profile.id}`;\n  const rodImage = assets?.get(rodAssetKey) || assets?.get("rod.basic");
+  const rodAssetKey = `rod.${profile.id}`;
+  const rodImage = assets?.get(rodAssetKey) || assets?.get("rod.basic");
   const buttAngle = Math.atan2(control.y - base.y, control.x - base.x);
 
   ctx.save();
@@ -169,10 +170,10 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
     ctx.stroke();
   } else {
     const shaft = ctx.createLinearGradient(base.x, base.y, tip.x, tip.y);
-    shaft.addColorStop(0, "#30251d");
-    shaft.addColorStop(0.18, "#96734d");
-    shaft.addColorStop(0.48, "#343b35");
-    shaft.addColorStop(1, "#c2b28a");
+    shaft.addColorStop(0, profile.colors[0]);
+    shaft.addColorStop(0.18, profile.colors[1]);
+    shaft.addColorStop(0.48, profile.colors[1]);
+    shaft.addColorStop(1, profile.colors[2]);
     ctx.strokeStyle = shaft;
     ctx.lineWidth = 8 * profile.width;
     ctx.beginPath();
@@ -193,7 +194,7 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
   ctx.rotate(buttAngle + Math.PI / 2);
   const grip = ctx.createLinearGradient(-9, 0, 9, 0);
   grip.addColorStop(0, "#211d19");
-  grip.addColorStop(0.5, "#98724d");
+  grip.addColorStop(0.5, profile.grip);
   grip.addColorStop(1, "#30271f");
   ctx.fillStyle = grip;
   ctx.beginPath();
@@ -212,8 +213,8 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
 
   // Each guide follows the local tangent of the flexed blank.
   // This keeps the rings aligned with the rod instead of floating at one angle.
-  for (let i = 1; i <= 7; i++) {
-    const t = i / 8;
+  for (let i = 1; i <= profile.guides; i++) {
+    const t = i / (profile.guides + 1);
     const p = quadraticPoint(t, base, control, tip);
     const tangent = {
       x: 2 * (1 - t) * (control.x - base.x) + 2 * t * (tip.x - control.x),
