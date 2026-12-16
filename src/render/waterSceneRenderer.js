@@ -55,7 +55,8 @@ function drawImageSceneEffects(ctx, w, h, state, now) {
 }
 
 export function drawWaterScene(ctx, w, h, state, now, assets) {
-  const locationId = state.world?.activeLocationId || "loc-01";\n  const background = assets?.get("location." + locationId) || assets?.get("location.quietPond");
+  const locationId = state.world?.activeLocationId || "loc-01";
+  const background = assets?.get("location." + locationId) || assets?.get("location.quietPond");
   if (background) {
     drawImageCover(ctx, background, w, h);
     drawImageSceneEffects(ctx, w, h, state, now);
