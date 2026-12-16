@@ -1,15 +1,15 @@
 *{box-sizing:border-box}
 html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#183e49;font-family:system-ui,sans-serif}
 #fishing-canvas{display:block;width:100%;height:100%;touch-action:none}
-.hud{position:fixed;left:12px;right:12px;bottom:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:#fff;text-shadow:0 1px 3px #142c32;pointer-events:none}
+.hud{position:fixed;z-index:5;left:12px;right:12px;bottom:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:#fff;text-shadow:0 1px 3px #142c32;pointer-events:none}
 .status,.meters{padding:9px 12px;border-radius:12px;background:#102b32bb}
 .status{max-width:min(100%,520px)}
 .meters{display:flex;gap:12px;font-size:13px}
 .hud .action{pointer-events:none}
 .hud button,.modal button{pointer-events:auto;border:0;border-radius:12px;padding:13px 18px;background:#e6b75e;color:#172a2d;font-weight:700;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none}
 .reason{width:100%;margin:0;color:#ffe3b0}
-.modal{position:fixed;inset:0;display:grid;place-items:center;background:#071a20a8}
+.modal{position:fixed;z-index:20;inset:0;display:grid;place-items:center;background:#071a20cc}
 .modal.hidden{display:none}
-.modal-card{width:min(86vw,360px);padding:22px;border-radius:18px;background:#f2ead8;color:#263b3b;text-align:center}
+.modal-card{width:min(86vw,360px);padding:22px;border-radius:18px;background:#f2ead8;color:#263b3b;text-align:center;box-shadow:0 12px 40px #0008}
 .modal-card h2{margin-top:0}
 @media(orientation:landscape){.hud{left:18px;right:18px;bottom:12px}}
