@@ -1,3 +1,22 @@
+// Nine distinct visual rigs. These are presentation-only: gameplay stats remain untouched.
+export const ROD_VISUAL_PROFILES = Object.freeze([
+  { id: "rod-01", tipX: 0.735, tipY: 0.305, bendX: 0.112, bendY: 0.132, width: 1.12, guides: 6, colors: ["#493321", "#a47b4d", "#d4bd8a"], grip: "#5a402b" },
+  { id: "rod-02", tipX: 0.722, tipY: 0.298, bendX: 0.119, bendY: 0.138, width: 1.02, guides: 7, colors: ["#292d2a", "#68735e", "#c2c7a0"], grip: "#343b35" },
+  { id: "rod-03", tipX: 0.710, tipY: 0.292, bendX: 0.126, bendY: 0.145, width: 0.94, guides: 7, colors: ["#282d36", "#526779", "#c5d0d2"], grip: "#303b48" },
+  { id: "rod-04", tipX: 0.700, tipY: 0.286, bendX: 0.132, bendY: 0.151, width: 0.88, guides: 8, colors: ["#252b28", "#45634e", "#b6c99c"], grip: "#263c30" },
+  { id: "rod-05", tipX: 0.690, tipY: 0.280, bendX: 0.138, bendY: 0.158, width: 0.82, guides: 8, colors: ["#29272c", "#6c526e", "#d1b9d0"], grip: "#3e3043" },
+  { id: "rod-06", tipX: 0.680, tipY: 0.274, bendX: 0.144, bendY: 0.164, width: 0.78, guides: 9, colors: ["#252b30", "#477487", "#c2d6d8"], grip: "#263e49" },
+  { id: "rod-07", tipX: 0.670, tipY: 0.268, bendX: 0.151, bendY: 0.171, width: 0.74, guides: 9, colors: ["#292c27", "#8b7847", "#d9c68e"], grip: "#4c422b" },
+  { id: "rod-08", tipX: 0.660, tipY: 0.262, bendX: 0.158, bendY: 0.178, width: 0.70, guides: 10, colors: ["#242a2b", "#9b6842", "#e0c49a"], grip: "#533b2b" },
+  { id: "rod-09", tipX: 0.650, tipY: 0.256, bendX: 0.166, bendY: 0.185, width: 0.66, guides: 10, colors: ["#20272b", "#b18a4e", "#e4d3a7"], grip: "#3c3428" }
+]);
+
+function getRodVisualProfile(tackle = {}) {
+  const raw = tackle.rodVisualId || tackle.rodId || tackle.rodIndex || 1;
+  const index = typeof raw === "number" ? raw - 1 : ROD_VISUAL_PROFILES.findIndex(p => p.id === raw);
+  return ROD_VISUAL_PROFILES[Math.max(0, Math.min(8, index < 0 ? 0 : index))];
+}
+
 function quadraticPoint(t, p0, p1, p2) {
   const u = 1 - t;
   return {
@@ -114,15 +133,16 @@ function drawBobber(ctx, image, x, surfaceY, height, submerge) {
 
 export function drawTackle(ctx, w, h, state, now = 0, assets) {
   const bend = Math.max(0, Math.min(1, state.rod.bend || 0));
-  // The butt stays anchored at the lower-right edge; only the upper blank flexes left.
+  const profile = getRodVisualProfile(state.tackle);
+  // Keep the butt fixed at the lower-right; profile changes affect only the blank.
   const base = { x: w * 0.985, y: h * 1.025 };
   const tip = {
-    x: w * (0.705 - bend * 0.125),
-    y: h * (0.315 + bend * 0.145)
+    x: w * (profile.tipX - bend * profile.bendX),
+    y: h * (profile.tipY + bend * profile.bendY)
   };
   const control = {
-    x: w * (0.865 - bend * 0.105),
-    y: h * (0.635 + bend * 0.105)
+    x: w * ((0.985 + profile.tipX) / 2 - bend * profile.bendX * 0.82),
+    y: h * ((1.025 + profile.tipY) / 2 + bend * profile.bendY * 0.82)
   };
   const rodImage = assets?.get("rod.basic");
   const buttAngle = Math.atan2(control.y - base.y, control.x - base.x);
@@ -133,7 +153,7 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
 
   // Subtle shadow gives the blank separation from the background.
   ctx.strokeStyle = "rgba(4,14,14,0.38)";
-  ctx.lineWidth = 12;
+  ctx.lineWidth = 12 * profile.width;
   ctx.beginPath();
   ctx.moveTo(base.x, base.y);
   ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y);
@@ -154,7 +174,7 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
     shaft.addColorStop(0.48, "#343b35");
     shaft.addColorStop(1, "#c2b28a");
     ctx.strokeStyle = shaft;
-    ctx.lineWidth = 8;
+    ctx.lineWidth = 8 * profile.width;
     ctx.beginPath();
     ctx.moveTo(base.x, base.y);
     ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y);
