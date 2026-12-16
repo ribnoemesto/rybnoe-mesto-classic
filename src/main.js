@@ -30,7 +30,7 @@ function resize() {
 }
 function castLine() {
   stopPulling();
-  state.line.tension = 0; state.line.progress = 0; state.rod.bend = 0;
+  state.line.tension = 0; state.line.progress = 0; state.rod.bend = 0; state.rod.targetBend = 0;
   state.float.x = 0.43; state.float.y = 0.68; state.float.baseY = 0.68;
   state.float.bob = 0; state.float.twitch = 0; state.float.submerge = 0; state.float.drift = 0;
   state.reeling.surgeIn = 2400; state.reeling.surgeLeft = 0; state.reeling.surgeActive = false;
@@ -42,7 +42,7 @@ function castLine() {
 function restartFishing() {
   stopPulling();
   state.elapsed = 0; state.phase = PHASE.READY; state.phaseElapsed = 0; state.result = null;
-  state.line.tension = 0; state.line.progress = 0; state.rod.bend = 0;
+  state.line.tension = 0; state.line.progress = 0; state.rod.bend = 0; state.rod.targetBend = 0;
   state.float.x = 0.43; state.float.y = 0.68; state.float.baseY = 0.68;
   state.float.bob = 0; state.float.twitch = 0; state.float.submerge = 0; state.float.drift = 0;
   state.lastRipple = null;
