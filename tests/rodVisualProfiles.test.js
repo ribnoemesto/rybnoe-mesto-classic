@@ -4,7 +4,7 @@ import { ROD_VISUAL_PROFILES } from "../src/render/tackleRenderer.js";
 
 test("ten individual rod profiles are registered with unique ids", () => {
   assert.equal(ROD_VISUAL_PROFILES.length, 10);
-  assert.equal(new Set(ROD_VISUAL_PROFILES.map(profile => profile.id)).size, 9);
+  assert.equal(new Set(ROD_VISUAL_PROFILES.map(profile => profile.id)).size, 10);
 });
 
 test("each rod profile has valid geometry and guide count", () => {
@@ -21,10 +21,10 @@ test("each rod profile has valid geometry and guide count", () => {
 
 test("rod profiles have distinct resting geometry", () => {
   const restingTips = new Set(ROD_VISUAL_PROFILES.map(profile => profile.tipX));
-  assert.equal(restingTips.size, 9);
+  assert.equal(restingTips.size, 10);
 });
 
 test("all ten rods have distinct flex actions", () => {
   const actions = new Set(ROD_VISUAL_PROFILES.map(profile => profile.bendPower));
-  assert.equal(actions.size, 9);
+  assert.equal(actions.size, 10);
 });
