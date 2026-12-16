@@ -1,14 +1,14 @@
 // Nine distinct visual rigs. These are presentation-only: gameplay stats remain untouched.
 export const ROD_VISUAL_PROFILES = Object.freeze([
-  { id: "rod-01", tipX: 0.735, tipY: 0.305, bendX: 0.112, bendY: 0.132, width: 1.12, guides: 6, colors: ["#493321", "#a47b4d", "#d4bd8a"], grip: "#5a402b" },
-  { id: "rod-02", tipX: 0.722, tipY: 0.298, bendX: 0.119, bendY: 0.138, width: 1.02, guides: 7, colors: ["#292d2a", "#68735e", "#c2c7a0"], grip: "#343b35" },
-  { id: "rod-03", tipX: 0.710, tipY: 0.292, bendX: 0.126, bendY: 0.145, width: 0.94, guides: 7, colors: ["#282d36", "#526779", "#c5d0d2"], grip: "#303b48" },
-  { id: "rod-04", tipX: 0.700, tipY: 0.286, bendX: 0.132, bendY: 0.151, width: 0.88, guides: 8, colors: ["#252b28", "#45634e", "#b6c99c"], grip: "#263c30" },
-  { id: "rod-05", tipX: 0.690, tipY: 0.280, bendX: 0.138, bendY: 0.158, width: 0.82, guides: 8, colors: ["#29272c", "#6c526e", "#d1b9d0"], grip: "#3e3043" },
-  { id: "rod-06", tipX: 0.680, tipY: 0.274, bendX: 0.144, bendY: 0.164, width: 0.78, guides: 9, colors: ["#252b30", "#477487", "#c2d6d8"], grip: "#263e49" },
-  { id: "rod-07", tipX: 0.670, tipY: 0.268, bendX: 0.151, bendY: 0.171, width: 0.74, guides: 9, colors: ["#292c27", "#8b7847", "#d9c68e"], grip: "#4c422b" },
-  { id: "rod-08", tipX: 0.660, tipY: 0.262, bendX: 0.158, bendY: 0.178, width: 0.70, guides: 10, colors: ["#242a2b", "#9b6842", "#e0c49a"], grip: "#533b2b" },
-  { id: "rod-09", tipX: 0.650, tipY: 0.256, bendX: 0.166, bendY: 0.185, width: 0.66, guides: 10, colors: ["#20272b", "#b18a4e", "#e4d3a7"], grip: "#3c3428" }
+  { id: "rod-01", tipX: 0.735, tipY: 0.305, bendX: 0.112, bendY: 0.132, width: 1.12, tipScale: 0.16, guides: 6, colors: ["#493321", "#a47b4d", "#d4bd8a"], grip: "#5a402b" },
+  { id: "rod-02", tipX: 0.722, tipY: 0.298, bendX: 0.119, bendY: 0.138, width: 1.02, tipScale: 0.145, guides: 7, colors: ["#292d2a", "#68735e", "#c2c7a0"], grip: "#343b35" },
+  { id: "rod-03", tipX: 0.710, tipY: 0.292, bendX: 0.126, bendY: 0.145, width: 0.94, tipScale: 0.13, guides: 7, colors: ["#282d36", "#526779", "#c5d0d2"], grip: "#303b48" },
+  { id: "rod-04", tipX: 0.700, tipY: 0.286, bendX: 0.132, bendY: 0.151, width: 0.88, tipScale: 0.12, guides: 8, colors: ["#252b28", "#45634e", "#b6c99c"], grip: "#263c30" },
+  { id: "rod-05", tipX: 0.690, tipY: 0.280, bendX: 0.138, bendY: 0.158, width: 0.82, tipScale: 0.11, guides: 8, colors: ["#29272c", "#6c526e", "#d1b9d0"], grip: "#3e3043" },
+  { id: "rod-06", tipX: 0.680, tipY: 0.274, bendX: 0.144, bendY: 0.164, width: 0.78, tipScale: 0.10, guides: 9, colors: ["#252b30", "#477487", "#c2d6d8"], grip: "#263e49" },
+  { id: "rod-07", tipX: 0.670, tipY: 0.268, bendX: 0.151, bendY: 0.171, width: 0.74, tipScale: 0.095, guides: 9, colors: ["#292c27", "#8b7847", "#d9c68e"], grip: "#4c422b" },
+  { id: "rod-08", tipX: 0.660, tipY: 0.262, bendX: 0.158, bendY: 0.178, width: 0.70, tipScale: 0.09, guides: 10, colors: ["#242a2b", "#9b6842", "#e0c49a"], grip: "#533b2b" },
+  { id: "rod-09", tipX: 0.650, tipY: 0.256, bendX: 0.166, bendY: 0.185, width: 0.66, tipScale: 0.085, guides: 10, colors: ["#20272b", "#b18a4e", "#e4d3a7"], grip: "#3c3428" },
 ]);
 
 function getRodVisualProfile(tackle = {}) {
@@ -169,23 +169,51 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
     ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y);
     ctx.stroke();
   } else {
-    const shaft = ctx.createLinearGradient(base.x, base.y, tip.x, tip.y);
-    shaft.addColorStop(0, profile.colors[0]);
-    shaft.addColorStop(0.18, profile.colors[1]);
-    shaft.addColorStop(0.48, profile.colors[1]);
-    shaft.addColorStop(1, profile.colors[2]);
-    ctx.strokeStyle = shaft;
-    ctx.lineWidth = 8 * profile.width;
+    // Tapered multi-segment blank: the butt stays substantial and the tip
+    // becomes progressively finer, rather than drawing one uniform thick stick.
+    const blankLength = Math.hypot(tip.x - base.x, tip.y - base.y);
+    const buttWidth = Math.max(5.2, h * 0.0105) * profile.width;
+    const tipWidth = Math.max(1.15, buttWidth * profile.tipScale);
+    for (let i = 0; i < 52; i++) {
+      const t0 = i / 52, t1 = (i + 1) / 52;
+      const a = quadraticPoint(t0, base, control, tip);
+      const b = quadraticPoint(t1, base, control, tip);
+      const mid = (t0 + t1) / 2;
+      const taper = Math.pow(1 - mid, 0.78);
+      const width = tipWidth + (buttWidth - tipWidth) * taper;
+      const shaft = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      shaft.addColorStop(0, profile.colors[0]);
+      shaft.addColorStop(0.32, profile.colors[1]);
+      shaft.addColorStop(0.72, profile.colors[1]);
+      shaft.addColorStop(1, profile.colors[2]);
+      ctx.strokeStyle = shaft;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+
+      // Narrow reflected highlight along the upper edge of the lacquered blank.
+      ctx.strokeStyle = "rgba(238,222,183,0.42)";
+      ctx.lineWidth = Math.max(0.65, width * 0.16);
+      ctx.beginPath();
+      ctx.moveTo(a.x - width * 0.13, a.y - width * 0.13);
+      ctx.lineTo(b.x - width * 0.13, b.y - width * 0.13);
+      ctx.stroke();
+    }
+    // Reinforced butt cap and ferrule detail.
+    const ferrule = quadraticPoint(0.22, base, control, tip);
+    const ferruleNext = quadraticPoint(0.245, base, control, tip);
+    ctx.strokeStyle = "rgba(205,183,133,0.9)";
+    ctx.lineWidth = Math.max(1.4, buttWidth * 0.22);
     ctx.beginPath();
-    ctx.moveTo(base.x, base.y);
-    ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y);
+    ctx.moveTo(ferrule.x, ferrule.y);
+    ctx.lineTo(ferruleNext.x, ferruleNext.y);
     ctx.stroke();
-    ctx.strokeStyle = "rgba(225,205,157,0.72)";
-    ctx.lineWidth = 1.2;
+    ctx.fillStyle = profile.colors[0];
     ctx.beginPath();
-    ctx.moveTo(base.x - 1.5, base.y);
-    ctx.quadraticCurveTo(control.x - 1.5, control.y, tip.x, tip.y);
-    ctx.stroke();
+    ctx.arc(base.x, base.y, Math.max(2, buttWidth * 0.48), 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // Handle and reel remain attached to the butt and do not stretch with the flex.
@@ -225,10 +253,22 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(localAngle);
+    // Short guide foot and a narrow, polished ring, both attached to the blank.
+    ctx.strokeStyle = "rgba(38,34,27,0.9)";
+    ctx.lineWidth = Math.max(1.1, radius * 0.52);
+    ctx.beginPath();
+    ctx.moveTo(0, radius * 0.25);
+    ctx.lineTo(0, radius * 1.7);
+    ctx.stroke();
     ctx.strokeStyle = "#d6c394";
     ctx.lineWidth = Math.max(1, radius * 0.55);
     ctx.beginPath();
     ctx.ellipse(0, 0, radius * 0.82, radius * 1.18, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(248,231,190,0.72)";
+    ctx.lineWidth = Math.max(0.6, radius * 0.2);
+    ctx.beginPath();
+    ctx.ellipse(-radius * 0.12, -radius * 0.08, radius * 0.62, radius * 0.98, 0, Math.PI * 1.05, Math.PI * 1.9);
     ctx.stroke();
     ctx.restore();
   }
