@@ -68,7 +68,7 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
     ctx.strokeStyle = shaft; ctx.lineWidth = 8.5; ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y); ctx.stroke();
     ctx.strokeStyle = "rgba(225,205,157,.75)"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(base.x - 2, base.y); ctx.quadraticCurveTo(control.x - 2, control.y, tip.x, tip.y); ctx.stroke();
   }
-  ctx.save(); ctx.translate(base.x - 10, base.y - 4); ctx.rotate(-0.48);
+  ctx.save(); ctx.translate(base.x - 10, base.y - 4);\n  const buttAngle = Math.atan2(control.y - base.y, control.x - base.x);\n  ctx.rotate(buttAngle + Math.PI / 2);
   const grip = ctx.createLinearGradient(-10, 0, 10, 0); grip.addColorStop(0, "#211d19"); grip.addColorStop(.5, "#98724d"); grip.addColorStop(1, "#30271f");
   ctx.fillStyle = grip; ctx.beginPath(); ctx.roundRect(-10, -102, 20, 102, 7); ctx.fill();
   ctx.strokeStyle = "#d2b77c"; ctx.lineWidth = 2; for (let y = -78; y < -12; y += 13) { ctx.beginPath(); ctx.moveTo(-8, y); ctx.lineTo(8, y); ctx.stroke(); }
