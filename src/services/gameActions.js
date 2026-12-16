@@ -11,7 +11,7 @@ export function ensureProgressionState(state) {
   state.inventory.keepnet ||= [];
   state.inventory.activeRodId ||= "rod-01";
   state.inventory.activeBaitId ||= "bait-worm";
-  state.world ||= {activeLocationId:"loc-01",unlockedLocationIds:["loc-01"]};
+  state.world ||= {activeLocationId:"loc-01",unlockedLocationIds:["loc-01"],visitedLocationIds:["loc-01"]};
   state.world.unlockedLocationIds ||= ["loc-01"];
   state.world.activeLocationId ||= "loc-01";
   state.profile ||= {};
