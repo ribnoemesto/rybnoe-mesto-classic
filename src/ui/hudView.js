@@ -18,11 +18,11 @@ export function renderHud(root, state) {
   root.querySelector(".progress").textContent = "Подтягивание: " + Math.round(state.line.progress) + "%";
   root.querySelector(".reason").textContent = state.result?.reason || "";
   const action = root.querySelector(".action");
-  const id = state.phase === "BITE" ? "hook"
+  const id = state.phase === "BITE" || state.phase === "PRE_BITE" ? "hook"
     : state.phase === "REELING" ? "pull"
     : state.phase === "CAUGHT" || state.phase === "ESCAPED" ? "again" : null;
   const html = {
-    hook: '<button id="hook" type="button">Подсечь</button>',
+    hook: '<button id="hook" type="button">' + (state.phase === "PRE_BITE" ? "Подсечь (рано)" : "Подсечь") + '</button>',
     pull: '<button id="pull" type="button">Удерживай, чтобы тянуть</button>',
     again: '<button id="again" type="button">Забросить снова</button>'
   };
