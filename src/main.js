@@ -38,7 +38,9 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 function castLine() {
-  const baitResult = consumeActiveBait(state);\n  if (!baitResult.ok) { state.ui.notice = baitResult.reason; return false; }\n  state.ui.notice = "Наживка использована · осталось: " + baitResult.remaining;
+  const baitResult = consumeActiveBait(state);
+  if (!baitResult.ok) { state.ui.notice = baitResult.reason; return false; }
+  state.ui.notice = "Наживка использована · осталось: " + baitResult.remaining;
   stopPulling();
   state.line.tension = 0; state.line.progress = 0; state.rod.bend = 0; state.rod.targetBend = 0;
   state.float.x = 0.43; state.float.y = 0.68; state.float.baseY = 0.68;
@@ -109,7 +111,9 @@ navRoot.addEventListener("click", event => {
     "buy-rod": id => buyRod(state,id),
     "buy-bait": id => buyBait(state,id,10),
     "select-rod": id => selectRod(state,id),
-    "select-bait": id => selectBait(state,id),\n    "repair-rod": id => repairRod(state,id),\n    "repair-rod": id => repairRod(state,id),
+    "select-bait": id => selectBait(state,id),
+    "repair-rod": id => repairRod(state,id),
+    "repair-rod": id => repairRod(state,id),
     "change-location": id => {
       const changed=changeLocation(state,id);
       if(changed.ok) refreshLocation(changed.location);
