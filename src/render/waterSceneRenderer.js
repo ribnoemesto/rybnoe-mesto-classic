@@ -21,7 +21,46 @@ function tree(ctx, x, ground, scale, color) {
   });
   ctx.restore();
 }
-export function drawWaterScene(ctx, w, h, state, now) {
+function drawImageCover(ctx, image, w, h) {
+  const scale = Math.max(w / image.width, h / image.height);
+  const dw = image.width * scale, dh = image.height * scale;
+  ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
+}
+
+function drawImageSceneEffects(ctx, w, h, state, now) {
+  // Subtle atmospheric water shading and moving surface glints sit above the supplied location art.
+  const waterTint = ctx.createLinearGradient(0, h * .46, 0, h);
+  waterTint.addColorStop(0, "rgba(31,76,70,.04)");
+  waterTint.addColorStop(1, "rgba(8,35,39,.23)");
+  ctx.fillStyle = waterTint; ctx.fillRect(0, h * .43, w, h * .57);
+  for (let i = 0; i < 22; i++) {
+    const y = h * (.52 + (i % 11) * .041);
+    const x = ((i * 173 + now * (.004 + (i % 3) * .001)) % (w + 90)) - 45;
+    const len = 10 + (i % 5) * 7;
+    ctx.strokeStyle = i % 4 === 0 ? "rgba(238,229,190,.18)" : "rgba(206,228,214,.10)";
+    ctx.lineWidth = i % 3 === 0 ? 1.5 : 1;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + len * .5, y - 1.2, x + len, y); ctx.stroke();
+  }
+  if (state.lastRipple) {
+    const p = state.lastRipple, age = Math.min(1, p.age / 1300), radius = 8 + age * 64;
+    ctx.strokeStyle = "rgba(232,241,220," + (1 - age) * .58 * p.strength + ")";
+    ctx.lineWidth = 1.4;
+    for (let n = 0; n < 3; n++) {
+      ctx.beginPath(); ctx.ellipse(p.x * w, p.y * h, radius + n * 10, (radius + n * 10) * .25, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+  const vignette = ctx.createRadialGradient(w * .5, h * .5, h * .18, w * .5, h * .5, w * .78);
+  vignette.addColorStop(.55, "rgba(7,22,23,0)"); vignette.addColorStop(1, "rgba(7,22,23,.24)");
+  ctx.fillStyle = vignette; ctx.fillRect(0, 0, w, h);
+}
+
+export function drawWaterScene(ctx, w, h, state, now, assets) {
+  const background = assets?.get("location.reedsLake");
+  if (background) {
+    drawImageCover(ctx, background, w, h);
+    drawImageSceneEffects(ctx, w, h, state, now);
+    return;
+  }
   const horizon = h * .47;
   const sky = ctx.createLinearGradient(0,0,0,horizon);
   sky.addColorStop(0,"#719ca5"); sky.addColorStop(.58,"#b8c7b6"); sky.addColorStop(1,"#e8c99a");
