@@ -8,15 +8,24 @@ import { updateReeling } from "./simulation/reelingPhysics.js";
 import { renderCanvas } from "./render/canvasRenderer.js";
 import { renderHud } from "./ui/hudView.js";
 import { renderCatchModal } from "./ui/catchModalView.js";
+import { renderNavigation, handleNavigationClick } from "./ui/navigationView.js";
+import { getLocation } from "./data/gameCatalog.js";
+import {
+  ensureProgressionState, buyRod, buyBait, selectRod, selectBait,
+  changeLocation, setProfileIcon, registerCatch, sellCatch
+} from "./services/gameActions.js";
 import "./style.css";
 
 const canvas = document.querySelector("#fishing-canvas");
 const ctx = canvas.getContext("2d");
 const hud = document.querySelector("#hud");
+const navRoot = document.querySelector("#game-navigation");
 const modal = document.querySelector("#catch-modal");
-const state = loadGameState(createGameState);
+const state = ensureProgressionState(loadGameState(createGameState));
 const assets = new AssetLoader();
 assets.loadAll();
+const activeLocation = getLocation(state.world.activeLocationId);
+assets.load("location." + activeLocation.id, activeLocation.background);
 let pulling = false, last = performance.now(), saveClock = 0;
 
 function stopPulling() { pulling = false; }
@@ -49,13 +58,22 @@ function restartFishing() {
   state.reeling.surgeIn = 2400; state.reeling.surgeLeft = 0; state.reeling.surgeActive = false;
   saveGameState(state);
 }
+function refreshLocation(location) {
+  assets.load("location." + location.id, location.background);
+  restartFishing();
+}
 function frame(now) {
   const dt = Math.min(50, now - last); last = now;
   updateFishingState(state, dt);
   updateReeling(state, dt, pulling);
+  if (state.phase === PHASE.CAUGHT && state.result && !state.result.registered) {
+    const registered = registerCatch(state);
+    if (registered) state.ui.notice = "Улов помещён в садок · +" + registered.xp.gained + " XP";
+  }
   if (state.phase !== PHASE.REELING) stopPulling();
   renderCanvas(ctx, innerWidth, innerHeight, state, now, assets);
   renderHud(hud, state);
+  renderNavigation(navRoot, state);
   renderCatchModal(modal, state, assets);
   saveClock += dt;
   if (saveClock >= 750) { saveGameState(state); saveClock = 0; }
@@ -79,17 +97,32 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => saveGameState(state));
 
 hud.addEventListener("click", event => {
-  if (event.target.closest("#rod-select") && state.phase !== PHASE.REELING) {
-    const current = Number((state.tackle.rodVisualId || "rod-01").slice(-2)) || 1;
-    const next = current % 9 + 1;
-    state.tackle.rodVisualId = `rod-${String(next).padStart(2, "0")}`;
-    saveGameState(state);
-  }
-  else if (event.target.closest("#cast") && state.phase === PHASE.READY) castLine();
+  if (event.target.closest("#cast") && state.phase === PHASE.READY) castLine();
   else if (event.target.closest("#recast") && state.phase === PHASE.WAITING) castLine();
   else if (event.target.closest("#hook") && (state.phase === PHASE.PRE_BITE || state.phase === PHASE.BITE)) {
     resolveHook(state); saveGameState(state);
   }
+});
+navRoot.addEventListener("click", event => {
+  const result = handleNavigationClick(event, state, {
+    "buy-rod": id => buyRod(state,id),
+    "buy-bait": id => buyBait(state,id,10),
+    "select-rod": id => selectRod(state,id),
+    "select-bait": id => selectBait(state,id),
+    "change-location": id => {
+      const changed=changeLocation(state,id);
+      if(changed.ok) refreshLocation(changed.location);
+      return changed;
+    },
+    "profile-icon": id => setProfileIcon(state,id),
+    "sell-fish": id => sellCatch(state,id)
+  });
+  if (!result.handled) return;
+  if (result.result && !result.result.ok) state.ui.notice = result.result.reason;
+  else if (result.result?.ok) state.ui.notice = result.result.value
+    ? "Продано за " + result.result.value + " серебра"
+    : "Изменения сохранены";
+  saveGameState(state);
 });
 modal.addEventListener("click", event => {
   if (event.target.closest("#restart")) restartFishing();
