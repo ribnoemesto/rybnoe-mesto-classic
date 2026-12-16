@@ -65,7 +65,7 @@ test("rod flex eases toward line tension instead of snapping", () => {
   const firstBend = s.rod.bend;
   assert.ok(firstBend > 0);
   assert.ok(firstBend < s.rod.targetBend);
-  updateReeling(s, 500, false, () => 0.5);
+  updateReeling(s, 500, true, () => 0.5);
   assert.ok(s.rod.bend > firstBend);
   assert.ok(s.rod.bend <= s.rod.targetBend);
 });
