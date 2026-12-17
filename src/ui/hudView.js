@@ -2,7 +2,7 @@ import { CONFIG } from "../core/config.js";
 
 export function renderHud(root, state) {
   if (!root.dataset.ready) {
-    root.innerHTML = '<div class="topline"><div class="location"><span class="pin">●</span><span><b>Камышовое озеро</b><small>Тихая заводь · Утро</small></span></div><div class="weather">☀ <span>18°</span></div></div><div class="fishing-panel"><div class="status"></div><div class="meters"><div class="meter combined-meter"><div class="meter-label"><span class="fish-gauge-icon" aria-label="Рыба"><svg viewBox="0 0 32 20" role="img"><path d="M3 10C7 3 17 2 23 7L29 3 28 10 29 17 23 13C17 18 7 17 3 10Z" fill="currentColor"/><circle cx="10" cy="8" r="1.5" fill="#263b32"/></svg></span><b class="combined-value">0%</b></div><div class="meter-track"><i class="combined-fill"></i></div></div></div><div class="action"></div></div>';
+    root.innerHTML = '<div class="topline"><div class="location"><span class="pin">●</span><span><b>Камышовое озеро</b><small>Тихая заводь · Утро</small></span></div><div class="weather">☀ <span>18°</span></div></div><div class="fishing-panel"><div class="status"></div><div class="meters"><div class="meter combined-meter"><div class="meter-label"><span class="fish-gauge-icon" aria-label="Рыба"><svg viewBox="0 0 32 20" role="img"><path d="M3 10C7 3 17 2 23 7L29 3 28 10 29 17 23 13C17 18 7 17 3 10Z" fill="currentColor"/><circle cx="10" cy="8" r="1.5" fill="#263b32"/></svg></span><b class="combined-value">0%</b></div><div class="meter-track"><i class="combined-fill"></i><b class="fish-marker" aria-label="Положение рыбы"><svg viewBox="0 0 32 20"><path d="M3 10C7 3 17 2 23 7L29 3 28 10 29 17 23 13C17 18 7 17 3 10Z" fill="currentColor"/><circle cx="10" cy="8" r="1.5" fill="#263b32"/></svg></b></div></div></div><div class="action"></div></div>';
     root.dataset.ready = "1";
   }
   const labels = {
@@ -18,6 +18,7 @@ export function renderHud(root, state) {
   const combined = Math.max(0, Math.min(100, tension));
   root.querySelector(".combined-value").textContent = combined + "%";
   root.querySelector(".combined-fill").style.width = combined + "%";
+  root.querySelector(".fish-marker").style.left = progress + "%";
   root.querySelector(".combined-meter").classList.toggle("danger", combined >= 70);
   root.querySelector(".meters").classList.toggle("visible", state.phase === "REELING");
   const action = root.querySelector(".action");
