@@ -18,7 +18,7 @@ export function renderHud(root, state) {
   slots.forEach(button=>{const slot=button.dataset.gearSlot,item=ITEMS.find(it=>it.id===state.player.equipment[slot]);button.querySelector(".gear-icon").textContent=item?.icon||"＋";button.querySelector(".gear-name").textContent=item?.name||"Не выбрано";button.classList.toggle("empty-slot",!item);});
   status.textContent = state.uiMessage || (state.line.overloaded?"Слишком тяжёлая рыба! Снасть на пределе":!hasPrimaryTackle(state.player)?"Сначала выберите снасть в рюкзаке":state.phase === "BITE"
     ? labels.BITE + " · " + Math.max(0, (CONFIG.biteWindowMs - state.phaseElapsed) / 1000).toFixed(1) + " с"
-    : labels[state.phase] || state.phase;
+    : labels[state.phase] || state.phase);
   const tension = Math.round(state.line.tension), progress = Math.round(state.line.progress);
   const combined = Math.max(0, Math.min(100, tension));
   root.querySelector(".combined-value").textContent = combined + "%";
