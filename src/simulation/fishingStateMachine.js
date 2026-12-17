@@ -10,6 +10,7 @@ export function updateFishingState(state, dt, random = Math.random) {
     activateBite(state);
   } else if (state.phase === PHASE.BITE) {
     state.phase = PHASE.REELING; state.phaseElapsed = 0;
+    state.line.progress = 0; state.line.tension = 0; state.rod.bend = 0;
   }
   }
 }
