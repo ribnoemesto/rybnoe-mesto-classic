@@ -1,3 +1,4 @@
+import { getLocation } from "../data/locationCatalog.js";
 const STORAGE_KEY = "rybnoe-mesto-classic:save:v1";
 const SAVE_VERSION = 1;
 const finite = (value, fallback) => Number.isFinite(value) ? value : fallback;
@@ -18,6 +19,8 @@ export function saveGameState(state, storage = getStorage()) {
         tackle: { ...state.tackle }, fish: { ...state.fish }, reeling: { ...state.reeling },
         profile: state.profile ? { ...state.profile, bestCatch: state.profile.bestCatch ? { ...state.profile.bestCatch } : null } : null,
         equipment: state.equipment ? JSON.parse(JSON.stringify(state.equipment)) : null,
+        inventory: state.inventory ? JSON.parse(JSON.stringify(state.inventory)) : null,
+        location: state.location ? JSON.parse(JSON.stringify(state.location)) : null,
         result: state.result ? JSON.parse(JSON.stringify(state.result)) : null,
         lastRipple: state.lastRipple ? { ...state.lastRipple } : null
       }
@@ -51,6 +54,8 @@ export function loadGameState(createGameState, storage = getStorage()) {
       reeling: { ...fresh.reeling, ...(s.reeling || {}) },
       profile: { ...fresh.profile, ...(s.profile || {}), energy: Math.max(0, Math.min(Number(s.profile?.maxEnergy) || fresh.profile.maxEnergy, Number(s.profile?.energy ?? fresh.profile.energy))), maxEnergy: Math.max(1, Number(s.profile?.maxEnergy) || fresh.profile.maxEnergy), energyUpdatedAt: Math.max(0, Number(s.profile?.energyUpdatedAt) || Date.now()), bestCatch: s.profile?.bestCatch || fresh.profile.bestCatch },
       equipment: s.equipment ? { ...fresh.equipment, ...s.equipment, equipped: { ...fresh.equipment.equipped, ...(s.equipment.equipped || {}) }, owned: Array.isArray(s.equipment.owned) ? s.equipment.owned : fresh.equipment.owned } : fresh.equipment,
+      inventory: s.inventory ? { ...fresh.inventory, ...s.inventory, baits: { ...fresh.inventory.baits, ...(s.inventory.baits || {}) }, food: { ...fresh.inventory.food, ...(s.inventory.food || {}) }, sack: Array.isArray(s.inventory.sack) ? s.inventory.sack : [], durability: { ...fresh.inventory.durability, ...(s.inventory.durability || {}) } } : fresh.inventory,
+      location: s.location ? { ...fresh.location, ...s.location, unlockedIds: Array.isArray(s.location.unlockedIds) ? s.location.unlockedIds : fresh.location.unlockedIds, current: getLocation(s.location.activeId) || s.location.current || fresh.location.current } : fresh.location,
       result: s.result || null,
       lastRipple: s.lastRipple || null
     };

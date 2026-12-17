@@ -24,7 +24,8 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
     reel.surgeActive = false;
   }
 
-  const resistance = Math.max(0.5, fish.pullStrength || 1);
+  const waterCurrent = Math.max(0, Math.min(2.5, Number(state.location?.current?.current) || 0));
+  const resistance = Math.max(0.5, fish.pullStrength || 1) * (1 + waterCurrent * .12);
   if (pulling) {
     const surgeFactor = reel.surgeActive ? CONFIG.surgePullFactor : 1;
     state.line.tension += CONFIG.tensionRise * resistance * surgeFactor * overloadFactor * landingFactor * scale;

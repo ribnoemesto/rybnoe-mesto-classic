@@ -13,8 +13,8 @@ export function renderCatchModal(root, state, assets) {
   const xp = Number.isFinite(baseXp) ? Math.round(baseXp * (PROGRESSION_CONFIG.statusXpMultiplier[String(fish.status || "common").toLowerCase()] || 1)) : NaN;
   const key = fish.assetKey || FISH_ASSET_BY_NAME[name] || FISH_ASSET_BY_NAME[fish.species];
   const image = caught ? (assets?.get(key) || assets?.get("fish.carp")) : null;
-  const sold = Boolean(state.result?.sold);
-  const renderKey = [state.phase, image?.src || "no-image", sold, state.result?.receipt?.isRecord, fish.status].join("|");
+  const sold = Boolean(state.result?.sold), kept = Boolean(state.result?.kept);
+  const renderKey = [state.phase, image?.src || "no-image", sold, kept, state.result?.receipt?.isRecord, fish.status].join("|");
   if (root.dataset.phase === renderKey) return;
   root.dataset.phase = renderKey;
   root.innerHTML = '<div class="modal-card"><h2></h2><div class="catch-content"></div><div class="catch-actions"></div></div>';
@@ -36,7 +36,10 @@ export function renderCatchModal(root, state, assets) {
       const totals = document.createElement("p"); totals.className = "catch-totals";
       totals.textContent = "Баланс: " + number(state.profile.silver) + " серебра · Уровень " + state.profile.level + " · Уловов: " + state.profile.catches;
       content.appendChild(totals);
+    } else if (kept) {
+      const saved = document.createElement("p"); saved.className = "catch-balance"; saved.textContent = "Рыба сохранена в садке."; content.appendChild(saved);
     } else {
+      const keep = document.createElement("button"); keep.id = "keep-catch"; keep.type = "button"; keep.textContent = "Оставить в садке"; actions.appendChild(keep);
       const sell = document.createElement("button"); sell.id = "sell-catch"; sell.type = "button"; sell.textContent = "Продать улов"; actions.appendChild(sell);
     }
   } else {
