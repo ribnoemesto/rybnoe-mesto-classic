@@ -41,3 +41,20 @@ test("profile avatar and location selection are state-backed",()=>{
  assert.equal(svc.selectLocation("quiet-pond").ok,true);
  assert.equal(state.location.activeId,"quiet-pond");
 });
+
+test("food is purchased into inventory and consumed for energy",()=>{
+ const state=createGameState(),store=createGameStore(state),svc=createGameServices(store);
+ state.profile.silver=200;
+ assert.equal(svc.buy("food.bread",2).ok,true);
+ assert.equal(state.inventory.food["food.bread"],2);
+ state.profile.energy=500;
+ assert.equal(svc.useFood("food.bread").ok,true);
+ assert.equal(state.profile.energy,580);
+ assert.equal(state.inventory.food["food.bread"],1);
+});
+test("level progression unlocks matching locations",()=>{
+ const state=createGameState(),store=createGameStore(state),svc=createGameServices(store);
+ svc.addExperience(100);
+ assert.equal(state.profile.level,2);
+ assert.ok(state.location.unlockedIds.includes("old-backwater"));
+});
