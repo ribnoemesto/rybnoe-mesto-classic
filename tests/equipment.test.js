@@ -8,9 +8,9 @@ test("active rod and hook combine by the lower weight limit", () => {
   const state = createGameState();
   let stats = getEffectiveFishingStats(state);
   assert.equal(stats.maxWeight, 2);
-  state.equipment.owned.push("rod.professional", "hook.12");
-  state.equipment.equipped.rod = "rod.professional";
-  state.equipment.equipped.hook = "hook.12";
+  state.equipment.owned.push("rod.composite", "hook.25");
+  state.equipment.equipped.rod = "rod.composite";
+  state.equipment.equipped.hook = "hook.25";
   stats = getEffectiveFishingStats(state);
   assert.equal(stats.maxWeight, 12);
 });

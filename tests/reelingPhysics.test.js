@@ -37,6 +37,7 @@ test("releasing during a surge still reduces tension and fish pulls progress bac
 
 test("a strong fish surge gives roughly a one-second reaction window", () => {
   const s = createGameState(); s.phase = "REELING";
+  s.fish.weight = 1.5;
   s.line.tension = 45;
   s.reeling.surgeIn = 0;
   let elapsed = 0;
