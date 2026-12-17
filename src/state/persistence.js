@@ -17,7 +17,7 @@ export function saveGameState(state, storage = getStorage()) {
         float: { ...state.float }, line: { ...state.line }, rod: { ...state.rod },
         tackle: { ...state.tackle }, fish: { ...state.fish }, reeling: { ...state.reeling },
         profile: state.profile ? { ...state.profile, bestCatch: state.profile.bestCatch ? { ...state.profile.bestCatch } : null } : null,
-        equipment: state.equipment ? JSON.parse(JSON.stringify(state.equipment)) : null,
+        equipment: state.equipment ? JSON.parse(JSON.stringify(state.equipment)) : null,\n        inventory: state.inventory ? JSON.parse(JSON.stringify(state.inventory)) : null,\n        location: state.location ? JSON.parse(JSON.stringify(state.location)) : null,
         result: state.result ? JSON.parse(JSON.stringify(state.result)) : null,
         lastRipple: state.lastRipple ? { ...state.lastRipple } : null
       }
@@ -50,7 +50,7 @@ export function loadGameState(createGameState, storage = getStorage()) {
       fish: { ...fresh.fish, ...(s.fish || {}) },
       reeling: { ...fresh.reeling, ...(s.reeling || {}) },
       profile: { ...fresh.profile, ...(s.profile || {}), energy: Math.max(0, Math.min(Number(s.profile?.maxEnergy) || fresh.profile.maxEnergy, Number(s.profile?.energy ?? fresh.profile.energy))), maxEnergy: Math.max(1, Number(s.profile?.maxEnergy) || fresh.profile.maxEnergy), energyUpdatedAt: Math.max(0, Number(s.profile?.energyUpdatedAt) || Date.now()), bestCatch: s.profile?.bestCatch || fresh.profile.bestCatch },
-      equipment: s.equipment ? { ...fresh.equipment, ...s.equipment, equipped: { ...fresh.equipment.equipped, ...(s.equipment.equipped || {}) }, owned: Array.isArray(s.equipment.owned) ? s.equipment.owned : fresh.equipment.owned } : fresh.equipment,
+      equipment: s.equipment ? { ...fresh.equipment, ...s.equipment, equipped: { ...fresh.equipment.equipped, ...(s.equipment.equipped || {}) }, owned: Array.isArray(s.equipment.owned) ? s.equipment.owned : fresh.equipment.owned } : fresh.equipment,\n      inventory: s.inventory ? { ...fresh.inventory, ...s.inventory, baits: { ...fresh.inventory.baits, ...(s.inventory.baits || {}) }, sack: Array.isArray(s.inventory.sack) ? s.inventory.sack : [], durability: { ...fresh.inventory.durability, ...(s.inventory.durability || {}) } } : fresh.inventory,\n      location: s.location ? { ...fresh.location, ...s.location, unlockedIds: Array.isArray(s.location.unlockedIds) ? s.location.unlockedIds : fresh.location.unlockedIds } : fresh.location,
       result: s.result || null,
       lastRipple: s.lastRipple || null
     };
