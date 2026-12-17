@@ -42,7 +42,7 @@ function castLine() {
   if(!hasPrimaryTackle(state.player)){state.uiMessage="Сначала выберите снасть в рюкзаке";return;}
   state.uiMessage="";
   stopPulling();
-  state.line.tension = 0; state.line.progress = 0; state.rod.bend = 0;
+  state.line.tension = 0; state.line.progress = 0; state.line.overloaded=false; state.rod.bend = 0;
   state.float.x = Math.max(0.2,0.43-(getEffectiveFishingStats(state.player).castDistance-1)*0.16); state.float.y = 0.68; state.float.baseY = 0.68;
   state.float.bob = 0; state.float.twitch = 0; state.float.submerge = 0; state.float.drift = 0;
   state.reeling.surgeIn = 2400; state.reeling.surgeLeft = 0; state.reeling.surgeActive = false;
