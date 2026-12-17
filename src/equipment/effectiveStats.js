@@ -11,6 +11,10 @@ export function getEffectiveFishingStats(state) {
   const bait = getCatalogItem(equipped.bait);
   const groundbait = getCatalogItem(equipped.groundbait);
   const net = getCatalogItem(equipped.net);
+  const durability = mainItem ? Math.max(0, Math.min(100, numberOr(state.inventory?.durability?.[mainItem.id], 100))) : 0;
+  const rodTier = Math.max(1, numberOr(mainItem?.tier, 1));
+  const maxTension = 48 + (rodTier - 1) * 7.5;
+  const rodStiffness = Math.min(.9, .35 + (rodTier - 1) * .055);
   const maxWeight = mainItem
     ? Math.min(numberOr(mainItem.maxWeight, Infinity), hook ? numberOr(hook.maxWeight, Infinity) : Infinity)
     : 0;
@@ -18,7 +22,7 @@ export function getEffectiveFishingStats(state) {
   const rareBonus = Math.max(0, Math.min(.8, numberOr(mainItem?.rareBonus) + numberOr(bait?.rareBonus) + numberOr(groundbait?.rareBonus)));
   const weightBonus = Math.max(0, Math.min(.5, numberOr(bait?.weightBonus) + numberOr(groundbait?.weightBonus)));
   return {
-    hasMainTackle: Boolean(mainItem), activeMain: mainSlot, mainItem, hook, bait, groundbait, net,
+    hasMainTackle: Boolean(mainItem) && durability > 0, activeMain: mainSlot, mainItem, hook, bait, groundbait, net, durability, maxTension, rodStiffness,
     maxWeight: Number.isFinite(maxWeight) ? maxWeight : 0,
     castDistance: Math.max(.5, numberOr(mainItem?.castDistance, 1)),
     biteSpeed, rareBonus, weightBonus,
