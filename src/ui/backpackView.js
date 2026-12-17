@@ -18,9 +18,9 @@ export function renderBackpack(root, state, activeTab = "rod") {
   const owned = new Set(equipment.owned || []);
   for (const item of EQUIPMENT_CATALOG.filter(entry => entry.slot === tab && owned.has(entry.id))) {
     const row = document.createElement("div"); row.className = "backpack-item";
-    const info = document.createElement("span"); info.textContent = item.name + (item.maxWeight ? " · " + item.maxWeight + " кг" : "");
+    const info = document.createElement("span"); info.textContent = item.name + (item.maxWeight ? " · " + item.maxWeight + " кг" : "") + (item.requiredLevel ? " · уровень " + item.requiredLevel : "");
     const button = document.createElement("button"); button.type = "button"; button.dataset.equip = item.id;
-    button.textContent = equippedId === item.id ? "Надето" : "Надеть"; button.disabled = equippedId === item.id;
+    button.textContent = equippedId === item.id ? "Надето" : item.requiredLevel && state.profile.level < item.requiredLevel ? "Требуется уровень " + item.requiredLevel : "Надеть"; button.disabled = equippedId === item.id || (item.requiredLevel && state.profile.level < item.requiredLevel);
     row.append(info, button); list.appendChild(row);
   }
   if (!list.children.length) list.textContent = "В этом разделе пока нет предметов.";
