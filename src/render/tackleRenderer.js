@@ -54,12 +54,14 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
   const base = { x: w * 0.985, y: h * 1.025 };
   const tip = { x: w * (0.70 - bend * 0.105), y: h * (0.32 + bend * 0.12) };
   const control = { x: w * (0.87 - bend * 0.075), y: h * (0.64 + bend * 0.10) };
-  const rodImage = assets?.get("rod.basic");
+  const equippedId = state.equipment?.equipped?.[state.equipment?.equipped?.activeMain || "rod"];
+  const rodAsset = state.equipment?.equipped?.activeMain === "rod" && equippedId === "rod.simple" ? "rod.basic" : "rod.basic";
+  const rodImage = assets?.get(rodAsset);
   ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
   ctx.strokeStyle = "rgba(4,14,14,.42)"; ctx.lineWidth = 13;
   ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y); ctx.stroke();
   if (rodImage) {
-    drawBentRodSprite(ctx, rodImage, base, control, tip, h, assets?.geometry?.("rod.basic"));
+    drawBentRodSprite(ctx, rodImage, base, control, tip, h, assets?.geometry?.(rodAsset));
     ctx.strokeStyle = "rgba(223,203,159,.72)"; ctx.lineWidth = 1.15;
     ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y); ctx.stroke();
   } else {

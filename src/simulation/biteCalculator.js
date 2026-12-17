@@ -1,4 +1,5 @@
 import { CONFIG } from "../core/config.js";
+import { getEffectiveFishingStats, rollFishStatus } from "../equipment/effectiveStats.js";
 export function updateFloatIdle(float, dt, now, random = Math.random) {
   const t = now / 1000;
   float.bob = Math.sin(t * CONFIG.idleBobSpeed) * CONFIG.idleBobAmplitude;
@@ -27,6 +28,7 @@ export function resolveHook(state) {
   }
   if (state.phase === "BITE") {
     state.phase = "REELING"; state.phaseElapsed = 0; state.float.submerge = 1;
+    state.fish.status = rollFishStatus(getEffectiveFishingStats(state));
     return { type: "hooked" };
   }
   return null;

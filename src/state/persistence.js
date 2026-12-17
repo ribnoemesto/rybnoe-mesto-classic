@@ -17,6 +17,7 @@ export function saveGameState(state, storage = getStorage()) {
         float: { ...state.float }, line: { ...state.line }, rod: { ...state.rod },
         tackle: { ...state.tackle }, fish: { ...state.fish }, reeling: { ...state.reeling },
         profile: state.profile ? { ...state.profile, bestCatch: state.profile.bestCatch ? { ...state.profile.bestCatch } : null } : null,
+        equipment: state.equipment ? JSON.parse(JSON.stringify(state.equipment)) : null,
         result: state.result ? JSON.parse(JSON.stringify(state.result)) : null,
         lastRipple: state.lastRipple ? { ...state.lastRipple } : null
       }
@@ -49,6 +50,7 @@ export function loadGameState(createGameState, storage = getStorage()) {
       fish: { ...fresh.fish, ...(s.fish || {}) },
       reeling: { ...fresh.reeling, ...(s.reeling || {}) },
       profile: { ...fresh.profile, ...(s.profile || {}), bestCatch: s.profile?.bestCatch || fresh.profile.bestCatch },
+      equipment: s.equipment ? { ...fresh.equipment, ...s.equipment, equipped: { ...fresh.equipment.equipped, ...(s.equipment.equipped || {}) }, owned: Array.isArray(s.equipment.owned) ? s.equipment.owned : fresh.equipment.owned } : fresh.equipment,
       result: s.result || null,
       lastRipple: s.lastRipple || null
     };

@@ -1,5 +1,6 @@
 import { PHASE, CONFIG } from "../core/config.js";
 import { updateFloatIdle, startPreBite, activateBite, expireBite } from "./biteCalculator.js";
+import { getEffectiveFishingStats } from "../equipment/effectiveStats.js";
 export function updateFishingState(state, dt, random = Math.random) {
   state.elapsed += dt; state.phaseElapsed += dt;
   if (state.lastRipple) { state.lastRipple.age += dt; if (state.lastRipple.age > 1300) state.lastRipple = null; }
@@ -15,5 +16,7 @@ export function updateFishingState(state, dt, random = Math.random) {
 export function scheduleNextBite(state, random = Math.random) {
   state.phase = PHASE.WAITING; state.phaseElapsed = 0; state.result = null;
   state.float.submerge = 0; state.float.twitch = 0;
-  state.nextBiteAt = state.elapsed + CONFIG.biteMinMs + random() * (CONFIG.biteMaxMs - CONFIG.biteMinMs);
+  const stats = getEffectiveFishingStats(state);
+  const wait = CONFIG.biteMinMs + random() * (CONFIG.biteMaxMs - CONFIG.biteMinMs);
+  state.nextBiteAt = state.elapsed + wait / (1 + stats.biteSpeed);
 }
