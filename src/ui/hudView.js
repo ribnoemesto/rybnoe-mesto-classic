@@ -1,5 +1,6 @@
 import { CONFIG } from "../core/config.js";
-import { xpRequiredForLevel } from "../simulation/xpSystem.js";\nimport { restoreEnergy } from "../simulation/energySystem.js";
+import { xpRequiredForLevel } from "../simulation/xpSystem.js";
+import { restoreEnergy } from "../simulation/energySystem.js";
 export function renderHud(root, state) {
   if (!root.dataset.ready) {
     root.innerHTML = '<div class="topline"><div class="location"><span class="pin">●</span><span><b>Камышовое озеро</b><small>Тихая заводь · Утро</small></span></div><div class="weather">☀ <span>18°</span></div><div class="player-xp"><span class="level-badge">1</span><div class="xp-info"><div class="xp-numbers"><b class="xp-current">0 / 750 XP</b><small>Опыт</small></div><div class="xp-track"><i class="xp-fill"></i></div><div class="energy-numbers"><span>Энергия</span><b class="energy-current">1000 / 1000</b></div><div class="energy-track"><i class="energy-fill"></i></div></div></div></div><div class="fishing-panel"><div class="status"></div><div class="meters"><div class="meter combined-meter"><div class="meter-label"><span>Натяжение</span><b class="tension-value">0%</b><span>Вываживание</span><b class="progress-value">0%</b></div><div class="meter-track"><i class="tension"></i><b class="progress-marker"></b></div></div></div><div class="action"></div></div>';
