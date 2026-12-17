@@ -8,7 +8,8 @@
  */
 export function normalizeGameState(state) {
   state.inventory ||= {};
-  state.inventory.baits ||= {"bait.worm":10};\n  state.inventory.food ||= {};
+  state.inventory.baits ||= {"bait.worm":10};
+  state.inventory.food ||= {};
   state.inventory.sack ||= [];
   state.inventory.durability ||= {};
   state.location ||= {};
