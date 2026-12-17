@@ -36,6 +36,7 @@ test("game phase and fishing values survive save and restore", () => {
   assert.equal(restored.inventory.food["food.tea"], 2);
   assert.equal(restored.inventory.sack[0].id, "fish-1");
   assert.equal(restored.location.activeId, "old-backwater");
+  assert.equal(restored.location.current.id, "old-backwater");
 });
 
 test("invalid or missing save safely starts a new game", () => {
