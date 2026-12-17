@@ -18,9 +18,10 @@ export function createGameServices(store) {
     if (item.stockType === "equipment" && state.equipment.owned.includes(item.id)) return fail("Предмет уже куплен");
     store.transact(s => {
       s.profile.silver -= price;
-      if (item.stockType === "consumable") {
+      if (item.stockType === "food") {
+        s.inventory.food[item.id] = (Number(s.inventory.food[item.id]) || 0) + count;
+      } else if (item.stockType === "consumable") {
         s.inventory.baits[item.id] = (Number(s.inventory.baits[item.id]) || 0) + count;
-        if (!s.equipment.owned.includes(item.id)) s.equipment.owned.push(item.id);
         if (!s.equipment.owned.includes(item.id)) s.equipment.owned.push(item.id);
       } else {
         s.equipment.owned.push(item.id);
