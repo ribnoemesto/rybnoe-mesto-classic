@@ -1,4 +1,5 @@
 import { createGameState } from "./state/gameState.js";
+import { applyCatchReward } from "./state/profile.js";
 import { loadGameState, saveGameState } from "./state/persistence.js";
 import { AssetLoader } from "./assets/assetLoader.js";
 import { PHASE } from "./core/config.js";
@@ -86,7 +87,13 @@ hud.addEventListener("click", event => {
   }
 });
 modal.addEventListener("click", event => {
-  if (event.target.closest("#restart")) restartFishing();
+  if (event.target.closest("#sell-catch") && state.phase === PHASE.CAUGHT && state.result && !state.result.sold) {
+    const reward = applyCatchReward(state.profile, state.result.fish || state.fish);
+    state.profile = reward.profile;
+    state.result.sold = true;
+    state.result.receipt = reward.receipt;
+    saveGameState(state);
+  } else if (event.target.closest("#restart")) restartFishing();
 });
 
 resize();
