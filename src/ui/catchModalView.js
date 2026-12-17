@@ -1,3 +1,4 @@
+import { PROGRESSION_CONFIG } from "../state/profile.js";
 const FISH_ASSET_BY_NAME = Object.freeze({ "Карп": "fish.carp", carp: "fish.carp", "Окунь": "fish.perch", perch: "fish.perch", "Щука": "fish.pike", pike: "fish.pike" });
 function fmt(value, digits = 1) { return Number.isFinite(Number(value)) ? Number(value).toFixed(digits).replace(".", ",") : "—"; }
 function number(value) { return Math.round(Number(value) || 0).toLocaleString("ru-RU"); }
@@ -8,7 +9,8 @@ export function renderCatchModal(root, state, assets) {
   const caught = state.phase === "CAUGHT", fish = state.result?.fish || state.fish || {}, name = fish.name || fish.species || "Рыба";
   const weight = Number(fish.weight), pricePerKg = Number(fish.pricePerKg ?? fish.price_per_kg ?? 35);
   const price = Number(fish.price ?? fish.totalPrice ?? (Number.isFinite(weight) ? weight * pricePerKg : NaN));
-  const xp = Number(fish.xp ?? fish.experience ?? (Number.isFinite(weight) ? Math.round(weight * 12) : NaN));
+  const baseXp = Number(fish.xp ?? fish.experience ?? (Number.isFinite(weight) ? Math.round(weight * 12) : NaN));
+  const xp = Number.isFinite(baseXp) ? Math.round(baseXp * (PROGRESSION_CONFIG.statusXpMultiplier[String(fish.status || "common").toLowerCase()] || 1)) : NaN;
   const key = fish.assetKey || FISH_ASSET_BY_NAME[name] || FISH_ASSET_BY_NAME[fish.species];
   const image = caught ? (assets?.get(key) || assets?.get("fish.carp")) : null;
   const sold = Boolean(state.result?.sold);
