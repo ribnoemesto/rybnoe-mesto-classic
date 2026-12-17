@@ -15,7 +15,8 @@ export function mountNavigation(navRoot, panelRoot, store, services) {
     if(!active){panelRoot.replaceChildren();return;}
     const card=el("section","game-panel-card");
     const header=el("header","game-panel-header");header.append(el("h2","",NAV.find(([id])=>id===active)?.[1]||""));const closeButton=el("button","game-panel-close","×");closeButton.type="button";closeButton.dataset.close="1";header.append(closeButton);card.append(header);
-    const content=el("div","game-panel-content");\n    content.append(el("p","game-panel-message",""));
+    const content=el("div","game-panel-content");
+    content.append(el("p","game-panel-message",""));
     if(active==="profile") renderProfile(content,state,services);
     if(active==="locations") renderLocations(content,state,services);
     if(active==="shop") renderShop(content,state,services);
