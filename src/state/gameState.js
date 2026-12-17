@@ -1,6 +1,7 @@
 import { PHASE } from "../core/config.js";
 import { createProfile } from "./profile.js";
 import { createEquipment } from "../equipment/catalog.js";
+import { getLocation } from "../data/locationCatalog.js";
 
 export function createGameState() {
   return { phase: PHASE.READY, elapsed: 0, nextBiteAt: 7000, phaseElapsed: 0,
@@ -11,6 +12,6 @@ export function createGameState() {
     reeling: { surgeIn: 2400, surgeLeft: 0, surgeActive: false },
     profile: createProfile(), equipment: createEquipment(),
     inventory: { baits: { "bait.worm": 10 }, food: {}, sack: [], durability: {} },
-    location: { activeId: "quiet-pond", unlockedIds: ["quiet-pond"] },
+    location: { activeId: "quiet-pond", unlockedIds: ["quiet-pond"], current: getLocation("quiet-pond") },
     result: null, lastRipple: null };
 }
