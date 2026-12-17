@@ -37,9 +37,9 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
   state.line.progress = Math.max(0, Math.min(100, state.line.progress));
   state.rod.bend = Math.min(1, state.line.tension / Math.max(1, tackle.maxTension));
 
-  if (state.line.tension >= tackle.maxTension) {
+  if (state.line.tension >= 100) {
     state.phase = PHASE.ESCAPED;
-    state.result = { type: "broken", reason: "Леска не выдержала рывка рыбы." };
+    state.result = { type: "broken", reason: "Рыба сорвалась — шкала нагрузки заполнена." };
   } else if (state.line.progress >= 100) {
     state.phase = PHASE.CAUGHT;
     state.result = { type: "catch", fish: { ...fish } };
