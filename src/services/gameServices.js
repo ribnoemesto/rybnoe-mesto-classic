@@ -1,6 +1,6 @@
 import { EQUIPMENT_CATALOG } from "../equipment/catalog.js";
 import { getShopItem } from "../data/shopCatalog.js";
-import { getLocation } from "../data/locationCatalog.js";
+import { getLocation, LOCATION_CATALOG } from "../data/locationCatalog.js";
 import { applyCatchReward, levelForExperience, PROGRESSION_CONFIG, restoreEnergy } from "../state/profile.js";
 import { getEffectiveFishingStats } from "../equipment/effectiveStats.js";
 
@@ -86,7 +86,7 @@ export function createGameServices(store) {
     if (!state.location.unlockedIds.includes(locationId)) return fail("Локация закрыта");
     const stats = getEffectiveFishingStats(state);
     const rodTier = Number(stats.mainItem?.tier) || 1;
-    if (state.profile.level < location.requiredLevel) return fail("Требуется " + location.requiredLevel + " уровень");
+    if (state.profile.level < location.requiredLevel) return fail("Требуется " + location.requiredLevel + " уровень");\n    if (!["READY","CAUGHT","ESCAPED"].includes(state.phase)) return fail("Завершите текущую рыбалку перед сменой локации");
     if (rodTier < location.requiredRodTier) return fail("Требуется удилище " + location.requiredRodTier + " тира");
     store.transact(s => { s.location.activeId = locationId; s.location.current = {...location}; s.phase = "READY"; s.result = null; });
     return success({location});
