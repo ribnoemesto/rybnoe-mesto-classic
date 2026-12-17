@@ -63,7 +63,8 @@ function drawBobber(ctx, image, x, surfaceY, height, submerge) {
 }
 export function drawTackle(ctx, w, h, state, now = 0, assets) {
   const bend = Math.max(0, Math.min(1, state.rod.bend || 0));
-  const base = { x: w * 0.985, y: h * 1.025 };
+  const compactViewport = w < 700 || h < 500;
+  const base = { x: w * 0.985, y: h * (compactViewport ? 0.91 : 1.025) };
   const tip = { x: w * (0.70 - bend * 0.105), y: h * (0.32 + bend * 0.12) };
   const control = { x: w * (0.87 - bend * 0.075), y: h * (0.64 + bend * 0.10) };
   const equippedId = state.equipment?.equipped?.[state.equipment?.equipped?.activeMain || "rod"];
