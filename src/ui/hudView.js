@@ -8,10 +8,14 @@ export function renderHud(root, state) {
   }
   const player = state.player || { level: 1, xp: 0 };
   const level = Math.max(1, Math.floor(Number(player.level) || 1)), xp = Math.max(0, Number(player.xp) || 0);
-  const required = xpRequiredForLevel(level);\n  const energyPlayer = restoreEnergy(player);\n  const energy = Math.floor(energyPlayer.energy), maxEnergy = Math.floor(energyPlayer.maxEnergy);
+  const required = xpRequiredForLevel(level);
+  const energyPlayer = restoreEnergy(player);
+  const energy = Math.floor(energyPlayer.energy), maxEnergy = Math.floor(energyPlayer.maxEnergy);
   root.querySelector(".level-badge").textContent = level;
   root.querySelector(".xp-current").textContent = Math.floor(xp).toLocaleString("ru-RU") + " / " + required.toLocaleString("ru-RU") + " XP";
-  root.querySelector(".xp-fill").style.width = Math.min(100, xp / required * 100) + "%";\n  root.querySelector(".energy-current").textContent = energy.toLocaleString("ru-RU") + " / " + maxEnergy.toLocaleString("ru-RU");\n  root.querySelector(".energy-fill").style.width = (maxEnergy > 0 ? Math.min(100, energy / maxEnergy * 100) : 0) + "%";
+  root.querySelector(".xp-fill").style.width = Math.min(100, xp / required * 100) + "%";
+  root.querySelector(".energy-current").textContent = energy.toLocaleString("ru-RU") + " / " + maxEnergy.toLocaleString("ru-RU");
+  root.querySelector(".energy-fill").style.width = (maxEnergy > 0 ? Math.min(100, energy / maxEnergy * 100) : 0) + "%";
   const labels = { READY: "Снасть готова к забросу", WAITING: "Ожидание поклёвки", PRE_BITE: "Поплавок шевелится — не торопись", BITE: "Поклёвка! Подсекай", REELING: "Контролируй натяжение лески", CAUGHT: "Рыба поймана", ESCAPED: "Рыба ушла" };
   const status = root.querySelector(".status");
   status.textContent = state.phase === "BITE" ? labels.BITE + " · " + Math.max(0, (CONFIG.biteWindowMs - state.phaseElapsed) / 1000).toFixed(1) + " с" : labels[state.phase] || state.phase;
