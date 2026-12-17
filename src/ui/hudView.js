@@ -2,7 +2,7 @@ import { CONFIG } from "../core/config.js";
 
 export function renderHud(root, state) {
   if (!root.dataset.ready) {
-    root.innerHTML = '<div class="topline"><div class="location"><span class="pin">●</span><span><b>Камышовое озеро</b><small>Тихая заводь · Утро</small></span></div><div class="weather">☀ <span>18°</span></div></div><div class="fishing-panel"><div class="status"></div><div class="meters"><div class="meter tension-meter"><div class="meter-label"><span>Натяжение</span><b class="tension-value">0%</b></div><div class="meter-track"><i class="tension"></i></div></div><div class="meter progress-meter"><div class="meter-label"><span>Вываживание</span><b class="progress-value">0%</b></div><div class="meter-track"><i class="progress"></i></div></div></div><div class="action"></div></div>';
+    root.innerHTML = '<div class="topline"><div class="location"><span class="pin">●</span><span><b>Камышовое озеро</b><small>Тихая заводь · Утро</small></span></div><div class="weather">☀ <span>18°</span></div></div><div class="fishing-panel"><div class="status"></div><div class="meters"><div class="meter combined-meter"><div class="meter-label"><span>Натяжение</span><b class="tension-value">0%</b><span>Вываживание</span><b class="progress-value">0%</b></div><div class="meter-track"><i class="tension"></i><b class="progress-marker"></b></div></div></div><div class="action"></div></div>';
     root.dataset.ready = "1";
   }
   const labels = {
@@ -18,8 +18,8 @@ export function renderHud(root, state) {
   root.querySelector(".tension-value").textContent = tension + "%";
   root.querySelector(".progress-value").textContent = progress + "%";
   root.querySelector(".tension").style.width = tension + "%";
-  root.querySelector(".progress").style.width = progress + "%";
-  root.querySelector(".tension-meter").classList.toggle("danger", tension >= 70);
+  root.querySelector(".progress-marker").style.left = progress + "%";
+  root.querySelector(".combined-meter").classList.toggle("danger", tension >= 70);
   root.querySelector(".meters").classList.toggle("visible", state.phase === "REELING");
   const action = root.querySelector(".action");
   const id = state.phase === "READY" ? "cast" : state.phase === "WAITING" ? "recast"
