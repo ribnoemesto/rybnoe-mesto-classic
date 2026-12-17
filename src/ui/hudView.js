@@ -2,6 +2,8 @@ import { CONFIG } from "../core/config.js";
 import { getEffectiveFishingStats } from "../equipment/effectiveStats.js";
 import { EQUIPMENT_SLOTS, getCatalogItem } from "../equipment/catalog.js";
 
+const ASSET_BASE = import.meta.env.BASE_URL || "/";
+
 export function renderHud(root, state) {
   if (!root.dataset.ready) {
     root.innerHTML = '<div class="topline"><div class="location"><span class="pin">●</span><span><b>Камышовое озеро</b><small>Тихая заводь · Утро</small></span></div><div class="weather">☀ <span>18°</span></div></div><div class="quick-equipment"></div><div class="fishing-panel"><div class="status"></div><div class="meters"><div class="meter combined-meter"><div class="meter-label"><span>Натяжение</span><b class="tension-value">0%</b><span>Вываживание</span><b class="progress-value">0%</b></div><div class="meter-track"><i class="tension"></i><b class="progress-marker"></b></div></div></div><div class="action"></div></div>';
@@ -37,10 +39,10 @@ export function renderHud(root, state) {
     : state.phase === "PRE_BITE" || state.phase === "BITE" ? "hook"
     : state.phase === "REELING" ? "pull" : null;
   const html = {
-    cast: '<button id="cast" type="button"><img src="/assets/images/ui/cast.webp" alt="">Забросить</button>',
+    cast: '<button id="cast" type="button"><img src="${ASSET_BASE}assets/images/ui/cast.webp" alt="">Забросить</button>',
     recast: '<button id="recast" class="secondary" type="button">Вытянуть снасть</button>',
-    hook: '<button id="hook" type="button"><img src="/assets/images/ui/hook.webp" alt="">Подсечь</button>',
-    pull: '<button id="pull" type="button"><img src="/assets/images/ui/reel.webp" alt="">Удерживай, чтобы тянуть</button>'
+    hook: '<button id="hook" type="button"><img src="${ASSET_BASE}assets/images/ui/hook.webp" alt="">Подсечь</button>',
+    pull: '<button id="pull" type="button"><img src="${ASSET_BASE}assets/images/ui/reel.webp" alt="">Удерживай, чтобы тянуть</button>'
   };
   if (action.dataset.action !== String(id)) { action.dataset.action = String(id); action.innerHTML = html[id] || ""; }
 }
