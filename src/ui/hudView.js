@@ -42,7 +42,7 @@ export function renderHud(root, state) {
   root.querySelector(".quick-equipment").innerHTML = EQUIPMENT_SLOTS.filter(slot => ["rod","spinning","trolling","net","hook","bait"].includes(slot.id)).map(slot => {
     const item = getCatalogItem(state.equipment?.equipped?.[slot.id]);
     const selected = slot.id === state.equipment?.equipped?.activeMain;
-    return '<button type="button" class="quick-slot '+(selected?"active":"") +'" data-backpack-tab="'+slot.id+'"><small>'+slot.label+'</small><b>'+(item?.name || "—")+'</b></button>';
+    return '<button type="button" class="quick-slot '+(selected?"active":"") +'" data-backpack-tab="'+slot.id+'"><span class="quick-slot-label">'+slot.label+'</span><span class="quick-slot-value">'+(item?.name || "Не выбрано")+'</span></button>';
   }).join("");
   root.querySelector(".quick-equipment").dataset.activeRod = main?.name || "Нет основной снасти";
   status.textContent = state.uiMessage && Date.now() < (state.uiMessageUntil || 0) ? state.uiMessage : overload ? "Слишком тяжёлая рыба! Снасть на пределе" : !stats.hasMainTackle ? "Сначала выберите снасть в рюкзаке" : state.phase === "BITE"
@@ -60,10 +60,10 @@ export function renderHud(root, state) {
     : state.phase === "PRE_BITE" || state.phase === "BITE" ? "hook"
     : state.phase === "REELING" ? "pull" : null;
   const html = {
-    cast: '<button id="cast" type="button"><img src="' + ASSET_BASE + 'assets/images/ui/cast.webp" alt="">Забросить</button>',
+    cast: '<button id="cast" type="button"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19c4-1 6-4 8-8l2-4m-2 4 5 1m-5-1 1-5M13 7c3-2 6-2 8-1M17 3l4 3-4 3"/></svg><span>Забросить</span></button>',
     recast: '<button id="recast" class="secondary" type="button">Вытянуть снасть</button>',
-    hook: '<button id="hook" type="button"><img src="' + ASSET_BASE + 'assets/images/ui/hook.webp" alt="">Подсечь</button>',
-    pull: '<button id="pull" type="button"><img src="' + ASSET_BASE + 'assets/images/ui/reel.webp" alt="">Удерживай, чтобы тянуть</button>'
+    hook: '<button id="hook" type="button"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3v8a5 5 0 0 0 10 0V9m-5 7v2a3 3 0 0 1-6 0m6-2 3 3"/></svg><span>Подсечь</span></button>',
+    pull: '<button id="pull" type="button"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 8a8 8 0 1 1-1 7m1-7V3m0 5h5m6-1v5l3 2"/></svg><span>Удерживай, чтобы тянуть</span></button>'
   };
   if (action.dataset.action !== String(id)) { action.dataset.action = String(id); action.innerHTML = html[id] || ""; }
 }
