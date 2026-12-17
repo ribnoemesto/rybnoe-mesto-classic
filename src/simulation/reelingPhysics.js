@@ -1,5 +1,6 @@
 import { CONFIG, PHASE } from "../core/config.js";
 import { FISH_STATUS } from "../data/fishStatusConfig.js";
+import { getEffectiveFishingStats } from "../state/effectiveFishingStats.js";
 
 export function updateReeling(state, dt, pulling, random = Math.random) {
   if (![PHASE.WAITING, PHASE.PRE_BITE, PHASE.BITE, PHASE.REELING].includes(state.phase)) return;
@@ -20,7 +21,7 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
     reel.surgeActive = false;
   }
 
-  const resistance = Math.max(0.5, fish.pullStrength || 1);
+  const stats=getEffectiveFishingStats(state.player);\n  const fishWeight=Number(fish.weight)||0;\n  const overloaded=fishWeight>stats.maxWeight;\n  const overloadRatio=overloaded?Math.min(4,fishWeight/Math.max(.1,stats.maxWeight)):1;\n  state.tackle.reelSpeed=1+stats.landingBonus;\n  state.line.overloaded=overloaded;\n  const resistance = Math.max(0.5, fish.pullStrength || 1)*(overloaded?1+(overloadRatio-1)*0.8:1);
   if (waitingWithoutFish) {
     if (pulling) state.line.progress += CONFIG.reelBaseSpeed * tackle.reelSpeed * scale;
     else state.line.progress -= 0.045 * scale;
@@ -31,12 +32,12 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
   }
   if (pulling) {
     const surgeFactor = reel.surgeActive ? CONFIG.surgePullFactor : 1;
-    state.line.tension += CONFIG.tensionRise * resistance * surgeFactor * scale;
+    state.line.tension += CONFIG.tensionRise * resistance * surgeFactor * scale;\n    if(overloaded)state.line.tension += CONFIG.tensionRise*(overloadRatio-1)*1.4*scale;
     state.line.progress += CONFIG.reelBaseSpeed * tackle.reelSpeed
       * (reel.surgeActive ? 0.35 : 1) * scale;
   } else {
     // Отпускание всегда снижает натяжение; рывок лишь немного замедляет спад.
-    state.line.tension -= CONFIG.tensionFall * scale;
+    state.line.tension -= CONFIG.tensionFall * (1+stats.landingBonus) * scale;
     // Fish gives ground when the player releases the pull button.
     state.line.progress -= (reel.surgeActive ? CONFIG.fishPullback * resistance : 0.045) * scale;
     if (reel.surgeActive) {
@@ -54,7 +55,7 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
     state.result = { type: "broken", reason: "Рыба сорвалась — шкала нагрузки заполнена." };
   } else if (state.line.progress >= 100) {
     state.phase = PHASE.CAUGHT;
-    const status = fish.status || (Math.random()<0.002?"mythic":Math.random()<0.018?"legendary":Math.random()<0.08?"trophy":Math.random()<0.20?"record":"common");
+    const bonus=Math.min(.55,stats.rareBonus);\n    const roll=Math.random();\n    const status = fish.status || (roll<.002+bonus*.12?"mythic":roll<.02+bonus*.22?"legendary":roll<.10+bonus*.28?"trophy":roll<.30+bonus*.35?"record":"common");
     const rarity = FISH_STATUS[status] || FISH_STATUS.common;
     const weight = Number(fish.weight)||0, pricePerKg = Number(fish.pricePerKg)||35;
     const basePrice = Math.round(weight*pricePerKg), baseXp = Math.max(1,Math.round(Number(fish.xp)||weight*12));
