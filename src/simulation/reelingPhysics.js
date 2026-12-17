@@ -27,6 +27,8 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
   } else {
     // Отпускание всегда снижает натяжение; рывок лишь немного замедляет спад.
     state.line.tension -= CONFIG.tensionFall * scale;
+    // Fish gives ground when the player releases the pull button.
+    state.line.progress -= (reel.surgeActive ? CONFIG.fishPullback * resistance : 0.045) * scale;
     if (reel.surgeActive) {
       state.line.tension += CONFIG.surgeTension * resistance * scale;
       state.line.progress -= CONFIG.fishPullback * resistance * scale;
