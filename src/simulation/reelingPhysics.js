@@ -42,9 +42,21 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
 
   state.line.tension = Math.max(0, Math.min(100, state.line.tension));
   state.line.progress = Math.max(0, Math.min(100, state.line.progress));
-  state.rod.bend = Math.min(1, state.line.tension / Math.max(1, tackle.maxTension));
+  const bendLimit = Math.max(1, stats.maxTension * (1.15 - stats.rodStiffness * .25));
+  state.rod.bend = Math.min(1, state.line.tension / bendLimit);
+  const rodId = stats.mainItem?.id;
+  if (rodId && state.inventory?.durability && state.line.tension > 50) {
+    const wearPerSecond = state.line.tension >= 80 ? .12 : .04;
+    const durability = Math.max(0, Number(state.inventory.durability[rodId] ?? 100) - wearPerSecond * (dt / 1000) * (1 + waterCurrent * .1));
+    state.inventory.durability[rodId] = durability;
+    if (durability <= 0) {
+      state.phase = PHASE.ESCAPED;
+      state.result = { type: "rod-worn", reason: "Удилище изношено. Восстановите снасть в рюкзаке.", rodId };
+      return;
+    }
+  }
 
-  const effectiveBreakAt = overloaded ? tackle.maxTension / Math.max(1, overloadFactor) : tackle.maxTension;
+  const effectiveBreakAt = overloaded ? stats.maxTension / Math.max(1, overloadFactor) : stats.maxTension;
   if (state.line.tension >= effectiveBreakAt) {
     state.phase = PHASE.ESCAPED;
     state.result = { type: "broken", reason: overloaded ? "Обрыв! Леска не выдержала вес слишком тяжёлой рыбы." : "Леска не выдержала рывка рыбы.", overloaded };
