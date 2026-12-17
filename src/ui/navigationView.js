@@ -1,6 +1,6 @@
 import { SHOP_CATALOG } from "../data/shopCatalog.js";
 import { LOCATION_CATALOG } from "../data/locationCatalog.js";
-import { EQUIPMENT_CATALOG } from "../equipment/catalog.js";
+import { EQUIPMENT_CATALOG, getCatalogItem } from "../equipment/catalog.js";
 
 const NAV = [["backpack","Рюкзак"],["shop","Магазин"],["locations","Локации"],["profile","Профиль"]];
 const el = (tag, className, text) => { const node=document.createElement(tag); if(className)node.className=className; if(text!==undefined)node.textContent=text; return node; };
@@ -51,7 +51,9 @@ function renderProfile(root,state,services){
   root.append(el("p","","Уловов: "+p.catches+" · Общий вес: "+Number(p.totalWeight||0).toFixed(1)+" кг"));
   root.append(el("p","","Рекорд: "+(p.bestCatch?.name||"—")+" "+(p.bestCatch?.weight||"")+" кг"));
   root.append(el("p","","Открыто локаций: "+state.location.unlockedIds.length+" / "+LOCATION_CATALOG.length));
-  root.append(el("p","","Активная снасть: "+(state.equipment.equipped.activeMain||"—")));
+  const activeSlot=state.equipment.equipped.activeMain;
+  const activeRod=getCatalogItem(state.equipment.equipped[activeSlot]);
+  root.append(el("p","","Активная снасть: "+(activeRod?activeRod.name+(activeRod.tier?" · тир "+activeRod.tier:""):"—")));
   const avatars=el("div","avatar-choices");
   for(const id of ["angler-01","angler-02","angler-03","angler-04"]){const b=el("button","",id.replace("angler-","Значок "));b.dataset.action="avatar";b.dataset.id=id;b.type="button";avatars.append(b);}
   root.append(avatars);
