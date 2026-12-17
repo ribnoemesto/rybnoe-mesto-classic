@@ -11,6 +11,7 @@ import { renderCatchModal } from "./ui/catchModalView.js";
 import { renderInventoryShop } from "./ui/inventoryShopView.js";
 import { buyItem, equipItem } from "./state/playerInventory.js";
 import { ITEMS, CATEGORIES, TABS } from "./data/itemCatalog.js";
+import { FISH_STATUS } from "./data/fishStatusConfig.js";
 import "./style.css";
 
 const canvas = document.querySelector("#fishing-canvas");
