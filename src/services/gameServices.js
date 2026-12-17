@@ -41,6 +41,19 @@ export function createGameServices(store) {
     });
     return success({item});
   }
+  function repairEquipment(itemId) {
+    const item = EQUIPMENT_CATALOG.find(entry => entry.id === itemId);
+    if (!item || !state.equipment.owned.includes(itemId)) return fail("Предмет отсутствует в рюкзаке");
+    const current = Math.max(0, Math.min(100, Number(state.inventory.durability[itemId] ?? 100)));
+    if (current >= 100) return fail("Снасть не требует восстановления");
+    const cost = Math.ceil((100 - current) * Math.max(1, Number(item.tier) || 1) * 2);
+    if (state.profile.silver < cost) return fail("Для восстановления нужно " + cost + " серебра");
+    store.transact(s => {
+      s.profile.silver -= cost;
+      s.inventory.durability[itemId] = 100;
+    });
+    return success({item,cost,durability:100});
+  }
   function selectBait(itemId) {
     const item = EQUIPMENT_CATALOG.find(entry => entry.id === itemId && entry.slot === "bait");
     if (!item || !(state.inventory.baits[itemId] > 0)) return fail("Эта наживка закончилась");
@@ -136,6 +149,6 @@ export function createGameServices(store) {
     });
     return success({energy:item.energy,currentEnergy:state.profile.energy});
   }
-  return Object.freeze({buy,equip,selectBait,consumeActiveBait,keepCatch,sellCatch,sellAll,selectLocation,unlockAvailableLocations,addExperience,setAvatar,useFood});
+  return Object.freeze({buy,equip,repairEquipment,selectBait,consumeActiveBait,keepCatch,sellCatch,sellAll,selectLocation,unlockAvailableLocations,addExperience,setAvatar,useFood});
 }
 function awaitlessLocations() { return LOCATION_CATALOG; }
