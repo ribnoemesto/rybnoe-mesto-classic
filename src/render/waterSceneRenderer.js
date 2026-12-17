@@ -67,7 +67,7 @@ function drawImageSceneEffects(ctx, w, h, state, now) {
 }
 
 export function drawWaterScene(ctx, w, h, state, now, assets) {
-  const background = assets?.get("location.quietPond");
+  const backgroundKey = state.location?.current?.backgroundKey;\n  const background = backgroundKey ? assets?.get(backgroundKey) : state.location?.activeId === "quiet-pond" ? assets?.get("location.quietPond") : null;
   if (background) {
     drawImageCover(ctx, background, w, h);
     drawImageSceneEffects(ctx, w, h, state, now);
