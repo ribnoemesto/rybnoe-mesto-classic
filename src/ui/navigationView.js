@@ -74,7 +74,12 @@ function renderBackpack(root,state,services){
     const row=el("div","game-list-row");row.append(el("span","",item.name+(item.slot==="bait"?" · запас: "+(state.inventory.baits[item.id]||0):"")));
     const button=el("button","",item.slot==="bait"?"Выбрать":"Надеть");button.type="button";button.dataset.action=item.slot==="bait"?"bait":"equip";button.dataset.id=item.id;row.append(button);root.append(row);
   }
-  root.append(el("h3","","Еда"));\n  for(const item of SHOP_CATALOG.filter(item=>item.stockType==="food" && (state.inventory.food[item.id]||0)>0)){\n    const row=el("div","game-list-row");row.append(el("span","",item.name+" · "+state.inventory.food[item.id]+" шт. · +"+item.energy+" энергии"));\n    const use=el("button","","Использовать");use.type="button";use.dataset.action="food";use.dataset.id=item.id;row.append(use);root.append(row);\n  }\n  root.append(el("h3","","Садок · "+state.inventory.sack.length+" рыб"));
+  root.append(el("h3","","Еда"));
+  for(const item of SHOP_CATALOG.filter(item=>item.stockType==="food" && (state.inventory.food[item.id]||0)>0)){
+    const row=el("div","game-list-row");row.append(el("span","",item.name+" · "+state.inventory.food[item.id]+" шт. · +"+item.energy+" энергии"));
+    const use=el("button","","Использовать");use.type="button";use.dataset.action="food";use.dataset.id=item.id;row.append(use);root.append(row);
+  }
+  root.append(el("h3","","Садок · "+state.inventory.sack.length+" рыб"));
   const sell=el("button","","Продать весь улов");sell.type="button";sell.dataset.action="sell-all";root.append(sell);
 
 }
