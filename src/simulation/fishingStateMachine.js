@@ -31,5 +31,7 @@ export function scheduleNextBite(state, random = Math.random) {
   state.result = null;
   state.float.submerge = 0;
   state.float.twitch = 0;
-  const bonus=getEffectiveFishingStats(state.player).biteSpeed;\n  const interval=(CONFIG.biteMinMs+random()*(CONFIG.biteMaxMs-CONFIG.biteMinMs))/(1+Math.max(0,bonus));\n  state.nextBiteAt = state.elapsed + interval;
+  const bonus=getEffectiveFishingStats(state.player).biteSpeed;
+  const interval=(CONFIG.biteMinMs+random()*(CONFIG.biteMaxMs-CONFIG.biteMinMs))/(1+Math.max(0,bonus));
+  state.nextBiteAt = state.elapsed + interval;
 }
