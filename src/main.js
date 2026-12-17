@@ -101,6 +101,8 @@ inventoryModal.addEventListener("click",event=>{
  if(action==="select"){inventoryUi.selected=button.dataset.id;refreshInventory();return;}
  const item=ITEMS.find(it=>it.id===button.dataset.id);if(!item)return;
  if(action==="buy"){const result=buyItem(state.player,item,button.dataset.currency);inventoryUi.message=result.message;refreshInventory();return;}
+ if(action==="sell-fish"){const index=state.player.fish.findIndex(f=>f.id===button.dataset.id);if(index>=0){const [fish]=state.player.fish.splice(index,1);state.player.silver+=Number(fish.price)||0;inventoryUi.message="+"+(Number(fish.price)||0).toLocaleString("ru-RU")+" монет";inventoryUi.selected=null;}refreshInventory();return;}
+ if(action==="sell-all-fish"){const total=state.player.fish.reduce((sum,f)=>sum+(Number(f.price)||0),0);state.player.silver+=total;state.player.fish=[];inventoryUi.selected=null;inventoryUi.message="+"+total.toLocaleString("ru-RU")+" монет";refreshInventory();return;}
  if(action==="equip"){if(state.player.equipment[item.slot]===item.id)state.player.equipment[item.slot]=null;else {const result=equipItem(state.player,item);inventoryUi.message=result.message;}refreshInventory();}
 });
 modal.addEventListener("click", event => {
