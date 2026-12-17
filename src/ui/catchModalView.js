@@ -1,25 +1,15 @@
-const FISH_ASSET_BY_NAME = Object.freeze({ "Карп": "fish.carp", carp: "fish.carp", "Окунь": "fish.perch", perch: "fish.perch", "Щука": "fish.pike", pike: "fish.pike" });
-function fmt(value, digits = 1) { return Number.isFinite(Number(value)) ? Number(value).toFixed(digits).replace(".", ",") : "—"; }
-export function renderCatchModal(root, state, assets) {
-  if (state.phase !== "CAUGHT" && state.phase !== "ESCAPED") { root.classList.add("hidden"); root.dataset.phase = ""; return; }
-  root.classList.remove("hidden");
-  const caught = state.phase === "CAUGHT", fish = state.result?.fish || state.fish || {}, name = fish.name || fish.species || "Рыба";
-  const weight = Number(fish.weight), pricePerKg = Number(fish.pricePerKg ?? fish.price_per_kg ?? 35);
-  const price = Number(fish.price ?? fish.totalPrice ?? (Number.isFinite(weight) ? weight * pricePerKg : NaN));
-  const xp = Number(fish.xp ?? fish.experience ?? (Number.isFinite(weight) ? Math.round(weight * 12) : NaN));
-  const key = fish.assetKey || FISH_ASSET_BY_NAME[name] || FISH_ASSET_BY_NAME[fish.species];
-  const image = caught ? (assets?.get(key) || assets?.get("fish.carp")) : null;
-  const renderKey = state.phase + "|" + (image?.src || "no-image");
-  if (root.dataset.phase === renderKey) return;
-  root.dataset.phase = renderKey;
-  root.innerHTML = '<div class="modal-card"><h2></h2><div class="catch-content"></div><button id="restart" type="button">Продолжить</button></div>';
-  const card = root.querySelector(".modal-card"), content = card.querySelector(".catch-content");
-  card.querySelector("h2").textContent = caught ? "Улов!" : "Рыба ушла";
-  if (image) { const img = document.createElement("img"); img.className = "catch-fish"; img.src = image.src; img.alt = "Изображение рыбы: " + name; content.appendChild(img); }
-  if (caught) {
-    const heading = document.createElement("h3"); heading.className = "catch-name"; heading.textContent = name; content.appendChild(heading);
-    const stats = document.createElement("p"); stats.className = "catch-stats";
-    stats.textContent = "Вес: " + fmt(weight) + " кг · Цена: " + (Number.isFinite(price) ? Math.round(price).toLocaleString("ru-RU") + " серебра" : "—") + " · Опыт: " + (Number.isFinite(xp) ? Math.round(xp) : "—") + " XP";
-    content.appendChild(stats);
-  } else { const reason = document.createElement("p"); reason.textContent = state.result?.reason || "Рыба сорвалась."; content.appendChild(reason); }
+const fmt=(v,d=3)=>Number(v||0).toFixed(d).replace(".",",");
+const money=v=>Math.round(Number(v)||0).toLocaleString("ru-RU");
+export function renderCatchModal(root,state,assets){
+ if(state.phase!=="CAUGHT"&&state.phase!=="ESCAPED"){root.classList.add("hidden");root.dataset.phase="";return;}
+ root.classList.remove("hidden");
+ const caught=state.phase==="CAUGHT",fish=state.result?.fish||state.fish||{},name=fish.name||fish.species||"Рыба";
+ const key=fish.assetKey||({"Карп":"fish.carp","Окунь":"fish.perch","Щука":"fish.pike"}[name])||"fish.carp";
+ const image=caught?(assets?.get(key)||assets?.get("fish.carp")):null;
+ const stamp=state.phase+"|"+fish.id+"|"+(image?.src||"");
+ if(root.dataset.phase===stamp)return;root.dataset.phase=stamp;
+ if(!caught){root.innerHTML='<section class="catch-window"><header class="catch-header"><b>🐟 РЫБА УШЛА</b><button data-catch="restart">×</button></header><p class="catch-escaped">'+(state.result?.reason||"Рыба сорвалась.")+'</p><button class="catch-primary" data-catch="restart">Продолжить рыбалку</button></section>';return;}
+ const status=fish.status||"common",label=fish.statusLabel||"ОБЫЧНАЯ",weight=Number(fish.weight)||0,price=Number(fish.price)||Math.round(weight*(Number(fish.pricePerKg)||35)),xp=Number(fish.xp)||0;
+ root.innerHTML='<section class="catch-window"><header class="catch-header"><b>🐟 УЛОВ</b><button class="catch-close" data-catch="store">×</button></header><div class="catch-columns"><div class="catch-fish-column"><div class="catch-image-frame rarity-'+status+'"></div><h2>'+name+'</h2></div><div class="catch-stats-column"><div class="catch-rarity rarity-'+status+'">'+label+'</div><div class="catch-stat"><span>⚖️ Вес</span><b>'+fmt(weight)+' кг.</b></div><div class="catch-stat"><span>🪙 Цена</span><b>'+money(price)+'</b></div><div class="catch-stat"><span>⭐ Опыт</span><b>'+money(xp)+' XP</b></div><small class="catch-price-kg">'+money(fish.pricePerKg||35)+' за кг</small></div></div><footer class="catch-actions"><button class="catch-store" data-catch="store">🎒 В рюкзак</button><button class="catch-sell" data-catch="sell">Продать</button></footer></section>';
+ const frame=root.querySelector(".catch-image-frame");if(image){const img=document.createElement("img");img.src=image.src;img.alt=name;frame.appendChild(img);}else frame.textContent=fish.icon||"🐟";
 }
