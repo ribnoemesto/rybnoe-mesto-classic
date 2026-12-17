@@ -1,5 +1,6 @@
 import { CONFIG } from "../core/config.js";
 import { getEffectiveFishingStats } from "../equipment/effectiveStats.js";
+import { xpRequiredTotalForLevel } from "../state/profile.js";
 import { EQUIPMENT_SLOTS, getCatalogItem } from "../equipment/catalog.js";
 
 const ASSET_BASE = import.meta.env.BASE_URL || "/";
@@ -24,7 +25,7 @@ export function renderHud(root, state) {
     return '<button type="button" class="quick-slot '+(selected?"active":"") +'" data-backpack-tab="'+slot.id+'"><small>'+slot.label+'</small><b>'+(item?.name || "—")+'</b></button>';
   }).join("");
   root.querySelector(".quick-equipment").dataset.activeRod = main?.name || "Нет основной снасти";
-  status.textContent = overload ? "Слишком тяжёлая рыба! Снасть на пределе" : !stats.hasMainTackle ? "Сначала выберите снасть в рюкзаке" : state.phase === "BITE"
+  status.textContent = state.uiMessage && Date.now() < (state.uiMessageUntil || 0) ? state.uiMessage : overload ? "Слишком тяжёлая рыба! Снасть на пределе" : !stats.hasMainTackle ? "Сначала выберите снасть в рюкзаке" : state.phase === "BITE"
     ? labels.BITE + " · " + Math.max(0, (CONFIG.biteWindowMs - state.phaseElapsed) / 1000).toFixed(1) + " с"
     : labels[state.phase] || state.phase;
   const tension = Math.round(state.line.tension), progress = Math.round(state.line.progress);
