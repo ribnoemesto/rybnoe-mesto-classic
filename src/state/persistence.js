@@ -53,7 +53,7 @@ export function loadGameState(createGameState, storage = getStorage()) {
       reeling: { ...fresh.reeling, ...(s.reeling || {}) },
       profile: { ...fresh.profile, ...(s.profile || {}), energy: Math.max(0, Math.min(Number(s.profile?.maxEnergy) || fresh.profile.maxEnergy, Number(s.profile?.energy ?? fresh.profile.energy))), maxEnergy: Math.max(1, Number(s.profile?.maxEnergy) || fresh.profile.maxEnergy), energyUpdatedAt: Math.max(0, Number(s.profile?.energyUpdatedAt) || Date.now()), bestCatch: s.profile?.bestCatch || fresh.profile.bestCatch },
       equipment: s.equipment ? { ...fresh.equipment, ...s.equipment, equipped: { ...fresh.equipment.equipped, ...(s.equipment.equipped || {}) }, owned: Array.isArray(s.equipment.owned) ? s.equipment.owned : fresh.equipment.owned } : fresh.equipment,
-      inventory: s.inventory ? { ...fresh.inventory, ...s.inventory, baits: { ...fresh.inventory.baits, ...(s.inventory.baits || {}) }, sack: Array.isArray(s.inventory.sack) ? s.inventory.sack : [], durability: { ...fresh.inventory.durability, ...(s.inventory.durability || {}) } } : fresh.inventory,
+      inventory: s.inventory ? { ...fresh.inventory, ...s.inventory, baits: { ...fresh.inventory.baits, ...(s.inventory.baits || {}) }, food: { ...fresh.inventory.food, ...(s.inventory.food || {}) }, sack: Array.isArray(s.inventory.sack) ? s.inventory.sack : [], durability: { ...fresh.inventory.durability, ...(s.inventory.durability || {}) } } : fresh.inventory,
       location: s.location ? { ...fresh.location, ...s.location, unlockedIds: Array.isArray(s.location.unlockedIds) ? s.location.unlockedIds : fresh.location.unlockedIds } : fresh.location,
       result: s.result || null,
       lastRipple: s.lastRipple || null
