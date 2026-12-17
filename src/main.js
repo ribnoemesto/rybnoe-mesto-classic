@@ -94,21 +94,23 @@ hud.addEventListener("click", event => {
   else if (event.target.closest("#recast") && [PHASE.WAITING, PHASE.REELING].includes(state.phase)) restartFishing();
 });
 inventoryModal.addEventListener("click",event=>{
- const button=event.target.closest("[data-action]"); if(!button)return; const action=button.dataset.action;
+ const button=event.target.closest("[data-action]");if(!button)return;const action=button.dataset.action;
  if(action==="close"){closeInventory();return;}
  if(action==="category"){inventoryUi.category=button.dataset.category;inventoryUi.tab=(TABS[inventoryUi.kind]||{})[inventoryUi.category]?.[0]||"Все";inventoryUi.selected=null;inventoryUi.message="";refreshInventory();return;}
  if(action==="tab"){inventoryUi.tab=button.dataset.tab;inventoryUi.selected=null;refreshInventory();return;}
  if(action==="select"){inventoryUi.selected=button.dataset.id;refreshInventory();return;}
- const item=ITEMS.find(it=>it.id===button.dataset.id);if(!item)return;
- if(action==="buy"){const result=buyItem(state.player,item,button.dataset.currency);inventoryUi.message=result.message;refreshInventory();return;}
  if(action==="sell-fish"){const index=state.player.fish.findIndex(f=>f.id===button.dataset.id);if(index>=0){const [fish]=state.player.fish.splice(index,1);state.player.silver+=Number(fish.price)||0;inventoryUi.message="+"+(Number(fish.price)||0).toLocaleString("ru-RU")+" монет";inventoryUi.selected=null;}refreshInventory();return;}
  if(action==="sell-all-fish"){const total=state.player.fish.reduce((sum,f)=>sum+(Number(f.price)||0),0);state.player.silver+=total;state.player.fish=[];inventoryUi.selected=null;inventoryUi.message="+"+total.toLocaleString("ru-RU")+" монет";refreshInventory();return;}
+ const item=ITEMS.find(it=>it.id===button.dataset.id);if(!item)return;
+ if(action==="buy"){const result=buyItem(state.player,item,button.dataset.currency);inventoryUi.message=result.message;refreshInventory();return;}
  if(action==="equip"){if(state.player.equipment[item.slot]===item.id)state.player.equipment[item.slot]=null;else {const result=equipItem(state.player,item);inventoryUi.message=result.message;}refreshInventory();}
 });
-modal.addEventListener("click", event => {
-  if (event.target.closest("#restart")) restartFishing();
+modal.addEventListener("click",event=>{
+ const action=event.target.closest("[data-catch]")?.dataset.catch;if(!action)return;const fish=state.result?.fish;
+ if(action==="store"){if(fish&&!state.player.fish.some(f=>f.id===fish.id))state.player.fish.push({...fish});saveGameState(state);restartFishing();return;}
+ if(action==="sell"){if(fish)state.player.silver+=Number(fish.price)||0;saveGameState(state);restartFishing();return;}
+ if(action==="restart")restartFishing();
 });
-
 resize();
 addEventListener("resize", resize);
 requestAnimationFrame(frame);
