@@ -10,7 +10,18 @@ export function renderHud(root, state) {
     root.innerHTML = '<div class="progression-hud"><div class="progress-row"><b class="level-badge">1</b><span class="xp-label">Опыт <b class="xp-value">0 / 100</b></span></div><div class="progress-track"><i class="xp-fill"></i></div><div class="progress-row energy-row"><span>Энергия</span><b class="energy-value">1000 / 1000</b></div><div class="progress-track"><i class="energy-fill"></i></div></div><div class="topline"><div class="location"><span class="pin">●</span><span><b>Камышовое озеро</b><small>Тихая заводь · Утро</small></span></div><div class="weather">☀ <span>18°</span></div></div><div class="quick-equipment"></div><div class="fishing-panel"><div class="status"></div><div class="meters"><div class="meter combined-meter"><div class="meter-label"><span>Натяжение</span><b class="tension-value">0%</b><span>Вываживание</span><b class="progress-value">0%</b></div><div class="meter-track"><i class="tension"></i><b class="progress-marker"></b></div></div></div><div class="action"></div></div>';
     root.dataset.ready = "1";
   }
-  const profile = state.profile;\n  const level = Math.max(1, Number(profile.level) || 1);\n  const levelStart = xpRequiredTotalForLevel(level);\n  const levelEnd = xpRequiredTotalForLevel(level + 1);\n  const levelXp = Math.max(1, levelEnd - levelStart);\n  const currentXp = Math.max(0, profile.experience - levelStart);\n  root.querySelector(".level-badge").textContent = level;\n  root.querySelector(".xp-value").textContent = Math.round(currentXp).toLocaleString("ru-RU") + " / " + levelXp.toLocaleString("ru-RU");\n  root.querySelector(".xp-fill").style.width = Math.min(100, currentXp / levelXp * 100) + "%";\n  root.querySelector(".energy-value").textContent = Math.round(profile.energy).toLocaleString("ru-RU") + " / " + Math.round(profile.maxEnergy).toLocaleString("ru-RU");\n  root.querySelector(".energy-fill").style.width = Math.min(100, profile.energy / Math.max(1, profile.maxEnergy) * 100) + "%";\n  const labels = {
+  const profile = state.profile;
+  const level = Math.max(1, Number(profile.level) || 1);
+  const levelStart = xpRequiredTotalForLevel(level);
+  const levelEnd = xpRequiredTotalForLevel(level + 1);
+  const levelXp = Math.max(1, levelEnd - levelStart);
+  const currentXp = Math.max(0, profile.experience - levelStart);
+  root.querySelector(".level-badge").textContent = level;
+  root.querySelector(".xp-value").textContent = Math.round(currentXp).toLocaleString("ru-RU") + " / " + levelXp.toLocaleString("ru-RU");
+  root.querySelector(".xp-fill").style.width = Math.min(100, currentXp / levelXp * 100) + "%";
+  root.querySelector(".energy-value").textContent = Math.round(profile.energy).toLocaleString("ru-RU") + " / " + Math.round(profile.maxEnergy).toLocaleString("ru-RU");
+  root.querySelector(".energy-fill").style.width = Math.min(100, profile.energy / Math.max(1, profile.maxEnergy) * 100) + "%";
+  const labels = {
     READY: "Снасть готова к забросу", WAITING: "Ожидание поклёвки",
     PRE_BITE: "Поплавок шевелится — не торопись", BITE: "Поклёвка! Подсекай",
     REELING: "Контролируй натяжение лески", CAUGHT: "Рыба поймана", ESCAPED: "Рыба ушла"
