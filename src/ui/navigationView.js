@@ -1,0 +1,79 @@
+import { SHOP_CATALOG } from "../data/shopCatalog.js";
+import { LOCATION_CATALOG } from "../data/locationCatalog.js";
+import { EQUIPMENT_CATALOG } from "../equipment/catalog.js";
+
+const NAV = [["backpack","Рюкзак"],["shop","Магазин"],["locations","Локации"],["profile","Профиль"]];
+const el = (tag, className, text) => { const node=document.createElement(tag); if(className)node.className=className; if(text!==undefined)node.textContent=text; return node; };
+export function mountNavigation(navRoot, panelRoot, store, services) {
+  let active = null;
+  function close(){active=null;render();}
+  function render(){
+    const state=store.getState();
+    navRoot.replaceChildren();
+    for(const [id,label] of NAV){const button=el("button","game-nav-button",label);button.type="button";button.dataset.panel=id;navRoot.append(button);}
+    panelRoot.classList.toggle("hidden",!active);
+    if(!active){panelRoot.replaceChildren();return;}
+    const card=el("section","game-panel-card");
+    const header=el("header","game-panel-header");header.append(el("h2","",NAV.find(([id])=>id===active)?.[1]||""));const closeButton=el("button","game-panel-close","×");closeButton.type="button";closeButton.dataset.close="1";header.append(closeButton);card.append(header);
+    const content=el("div","game-panel-content");
+    if(active==="profile") renderProfile(content,state,services);
+    if(active==="locations") renderLocations(content,state,services);
+    if(active==="shop") renderShop(content,state,services);
+    if(active==="backpack") renderBackpack(content,state,services);
+    card.append(content);panelRoot.replaceChildren(card);
+  }
+  navRoot.addEventListener("click",event=>{const button=event.target.closest("[data-panel]");if(button){active=button.dataset.panel;render();}});
+  panelRoot.addEventListener("click",event=>{
+    if(event.target.closest("[data-close]")||event.target===panelRoot){close();return;}
+    const action=event.target.closest("[data-action]");if(!action)return;
+    const {action:kind,id}=action.dataset;let result;
+    if(kind==="buy")result=services.buy(id,Number(action.dataset.quantity)||1);
+    if(kind==="equip")result=services.equip(id);
+    if(kind==="bait")result=services.selectBait(id);
+    if(kind==="location")result=services.selectLocation(id);
+    if(kind==="avatar")result=services.setAvatar(id);
+    if(kind==="sell-all")result=services.sellAll();
+    if(kind==="restore-energy")result=services.restoreEnergyItem(100);
+    if(result&&!result.ok)panelRoot.querySelector(".game-panel-message").textContent=result.reason;
+    else render();
+  });
+  const unsubscribe=store.subscribe(render);
+  render();
+  return ()=>{unsubscribe();navRoot.replaceChildren();panelRoot.replaceChildren();};
+}
+function renderProfile(root,state,services){
+  const p=state.profile;
+  root.append(el("p","profile-level","Уровень "+p.level+" · "+p.experience+" XP"));
+  root.append(el("p","", "Энергия: "+p.energy+" / "+p.maxEnergy));
+  root.append(el("p","","Серебро: "+p.silver));
+  root.append(el("p","","Уловов: "+p.catches+" · Общий вес: "+Number(p.totalWeight||0).toFixed(1)+" кг"));
+  root.append(el("p","","Рекорд: "+(p.bestCatch?.name||"—")+" "+(p.bestCatch?.weight||"")+" кг"));
+  root.append(el("p","","Открыто локаций: "+state.location.unlockedIds.length+" / "+LOCATION_CATALOG.length));
+  root.append(el("p","","Активная снасть: "+(state.equipment.equipped.activeMain||"—")));
+  const avatars=el("div","avatar-choices");
+  for(const id of ["angler-01","angler-02","angler-03","angler-04"]){const b=el("button","",id.replace("angler-","Значок "));b.dataset.action="avatar";b.dataset.id=id;b.type="button";avatars.append(b);}
+  root.append(avatars);
+}
+function renderLocations(root,state){
+  for(const location of LOCATION_CATALOG){
+    const unlocked=state.location.unlockedIds.includes(location.id);
+    const row=el("div","game-list-row");row.append(el("span","",location.name+" · ур. "+location.requiredLevel));
+    const button=el("button","",unlocked?"Выбрать":"Закрыта");button.type="button";button.disabled=!unlocked;button.dataset.action="location";button.dataset.id=location.id;row.append(button);root.append(row);
+  }
+}
+function renderShop(root,state){
+  for(const item of SHOP_CATALOG){
+    const owned=state.equipment.owned.includes(item.id);
+    const row=el("div","game-list-row");row.append(el("span","",item.name+" · "+item.price+" серебра · уровень "+item.requiredLevel));
+    const button=el("button","",owned&&item.stockType==="equipment"?"Куплено":"Купить");button.type="button";button.dataset.action="buy";button.dataset.id=item.id;button.disabled=(owned&&item.stockType==="equipment")||state.profile.level<item.requiredLevel||state.profile.silver<item.price;row.append(button);root.append(row);
+  }
+}
+function renderBackpack(root,state){
+  for(const item of EQUIPMENT_CATALOG.filter(item=>state.equipment.owned.includes(item.id))){
+    const row=el("div","game-list-row");row.append(el("span","",item.name+(item.slot==="bait"?" · запас: "+(state.inventory.baits[item.id]||0):"")));
+    const button=el("button","",item.slot==="bait"?"Выбрать":"Надеть");button.type="button";button.dataset.action=item.slot==="bait"?"bait":"equip";button.dataset.id=item.id;row.append(button);root.append(row);
+  }
+  root.append(el("h3","","Садок · "+state.inventory.sack.length+" рыб"));
+  const sell=el("button","","Продать весь улов");sell.type="button";sell.dataset.action="sell-all";root.append(sell);
+  const energy=el("button","","Использовать еду (+100 энергии)");energy.type="button";energy.dataset.action="restore-energy";root.append(energy);
+}
