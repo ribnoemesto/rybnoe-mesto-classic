@@ -7,7 +7,7 @@ export function renderHud(root, state) {
   }
   const labels = {
     READY: "Снасть готова к забросу", WAITING: "Ожидание поклёвки",
-    PRE_BITE: "Поплавок шевелится — не торопись", BITE: "Поклёвка! Подсекай",
+    PRE_BITE: "Поплавок шевелится — не торопись", BITE: "Поклёвка! Тяни рыбу",
     REELING: "Контролируй натяжение лески", CAUGHT: "Рыба поймана", ESCAPED: "Рыба ушла"
   };
   const status = root.querySelector(".status");
@@ -22,14 +22,12 @@ export function renderHud(root, state) {
   root.querySelector(".combined-meter").classList.toggle("danger", combined >= 70);
   root.querySelector(".meters").classList.toggle("visible", state.phase === "REELING");
   const action = root.querySelector(".action");
-  const id = state.phase === "READY" ? "cast" : state.phase === "WAITING" ? "recast"
-    : state.phase === "PRE_BITE" || state.phase === "BITE" ? "hook"
-    : state.phase === "REELING" ? "pull" : null;
+  const id = state.phase === "READY" ? "cast" : state.phase === "WAITING" ? "waiting"
+    : state.phase === "PRE_BITE" || state.phase === "BITE" || state.phase === "REELING" ? "pull" : null;
   const html = {
     cast: '<button id="cast" type="button"><img src="/assets/images/ui/cast.webp" alt="">Забросить</button>',
-    recast: '<button id="recast" class="secondary" type="button">Вытянуть снасть</button>',
-    hook: '<button id="hook" type="button"><img src="/assets/images/ui/hook.webp" alt="">Подсечь</button>',
-    pull: '<button id="pull" type="button"><img src="/assets/images/ui/reel.webp" alt="">Удерживай, чтобы тянуть</button>'
+    waiting: '<button id="pull" type="button"><img src="/assets/images/ui/reel.webp" alt="">Тянуть</button><button id="recast" class="secondary" type="button">Вытащить</button>',
+    pull: '<button id="pull" type="button"><img src="/assets/images/ui/reel.webp" alt="">Тянуть</button><button id="recast" class="secondary" type="button">Вытащить</button>'
   };
   if (action.dataset.action !== String(id)) { action.dataset.action = String(id); action.innerHTML = html[id] || ""; }
 }
