@@ -17,9 +17,7 @@ function drawBentRodSprite(ctx, image, base, control, tip, h, geometry = {}) {
     const b = quadraticPoint((i + 1) / segments, base, control, tip);
     const dx = b.x - a.x, dy = b.y - a.y;
     const segmentLength = Math.hypot(dx, dy) + 1.2;
-    const sourceY = buttY > tipY
-      ? buttY * image.height - (i + 1) * sourceHeight / segments
-      : buttY * image.height + i * sourceHeight / segments;
+    const sourceY = buttY > tipY ? buttY * image.height - (i + 1) * sourceHeight / segments : buttY * image.height + i * sourceHeight / segments;
     const safeY = Math.max(0, Math.min(image.height - 1, sourceY));
     const sliceHeight = Math.min(image.height - safeY, sourceHeight / segments + 1);
     ctx.save(); ctx.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
@@ -36,24 +34,23 @@ function drawBobber(ctx, image, x, surfaceY, height, submerge) {
   const visibleHeight = fullHeight * visibleRatio;
   const top = surfaceY - visibleHeight;
   ctx.save(); ctx.beginPath(); ctx.rect(x - width, -2, width * 2, Math.max(0, surfaceY + 2)); ctx.clip();
-  if (image) {
-    ctx.drawImage(image, 0, 0, image.width, image.height * visibleRatio, x - width / 2, top, width, visibleHeight);
-  } else {
-    ctx.translate(x, top);
-    ctx.fillStyle = "#e9dfc2"; ctx.beginPath(); ctx.ellipse(0, visibleHeight * .55, width * .28, visibleHeight * .48, 0, 0, Math.PI * 2); ctx.fill();
+  if (image) ctx.drawImage(image, 0, 0, image.width, image.height * visibleRatio, x - width / 2, top, width, visibleHeight);
+  else {
+    ctx.translate(x, top); ctx.fillStyle = "#e9dfc2"; ctx.beginPath(); ctx.ellipse(0, visibleHeight * .55, width * .28, visibleHeight * .48, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#c74636"; ctx.fillRect(-width * .22, 0, width * .44, visibleHeight * .35);
     ctx.fillStyle = "#f5eee0"; ctx.fillRect(-width * .22, visibleHeight * .35, width * .44, visibleHeight * .65);
   }
   ctx.restore();
-  ctx.save(); ctx.strokeStyle = "rgba(220,239,226," + (0.5 - immersion * 0.16) + ")"; ctx.lineWidth = 1;
+  ctx.save(); ctx.strokeStyle = "rgba(220,239,226," + (0.5 - immersion * .16) + ")"; ctx.lineWidth = 1;
   for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(x, surfaceY + 2, 8 + i * 7 + immersion * 5, 2 + i * .7, 0, 0, Math.PI * 2); ctx.stroke(); }
   ctx.restore();
 }
 export function drawTackle(ctx, w, h, state, now = 0, assets) {
-  const bend = Math.max(0, Math.min(1, state.rod.bend || 0));
+  const load = Math.max(0, Math.min(1, state.rod.bend || 0));
+  // Fixed right-side hand position; the tip flexes left as load increases.
   const base = { x: w * 0.985, y: h * 1.025 };
-  const tip = { x: w * (0.70 - bend * 0.105), y: h * (0.32 + bend * 0.12) };
-  const control = { x: w * (0.87 - bend * 0.075), y: h * (0.64 + bend * 0.10) };
+  const tip = { x: w * (0.70 - load * 0.16), y: h * (0.32 + load * 0.13) };
+  const control = { x: w * (0.87 - load * 0.13), y: h * (0.64 + load * 0.12) };
   const rodImage = assets?.get("rod.basic");
   ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
   ctx.strokeStyle = "rgba(4,14,14,.42)"; ctx.lineWidth = 13;
@@ -77,21 +74,21 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
   ctx.strokeStyle = "#d7c18e"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(-2, -117, 8, 6, -.25, 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = "#252b28"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(14, -111); ctx.lineTo(30, -94); ctx.stroke();
   ctx.fillStyle = "#765638"; ctx.beginPath(); ctx.arc(31, -92, 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-  for (let i = 1; i <= 6; i++) {
-    const p = quadraticPoint(i / 7, base, control, tip); ctx.strokeStyle = "#d6c394"; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(2, h * .004), 0, Math.PI * 2); ctx.stroke();
-  }
+  for (let i = 1; i <= 6; i++) { const p = quadraticPoint(i / 7, base, control, tip); ctx.strokeStyle = "#d6c394"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(2, h * .004), 0, Math.PI * 2); ctx.stroke(); }
   if (state.phase !== "READY") {
     const active = state.phase === "PRE_BITE" || state.phase === "BITE";
     const wiggle = active ? Math.sin(now * .035) * (state.phase === "BITE" ? 3.5 : 1.8) * (state.float.twitch || 0) : 0;
+    const progress = Math.max(0, Math.min(1, (state.line.progress || 0) / 100));
     const fx = state.float.x * w + (state.float.drift || 0) + wiggle;
     const surfaceY = state.float.y * h + (state.float.bob || 0);
     const immersion = Math.max(0, Math.min(1, state.float.submerge || 0));
     const fy = surfaceY + immersion * h * .018;
-    const slack = state.phase === "WAITING" || state.phase === "PRE_BITE" ? h * .04 : Math.max(0, h * .04 - state.line.tension * h * .00034);
+    // Loose line has a visible sag; tension straightens it progressively.
+    const slack = h * .045 * (1 - Math.min(1, (state.line.tension || 0) / 100));
+    const lineControl = { x: tip.x + (fx - tip.x) * .52, y: tip.y + (surfaceY - tip.y) * .52 + slack };
     ctx.strokeStyle = state.line.tension > 55 ? "rgba(255,232,190,.98)" : "rgba(239,236,213,.88)";
     ctx.lineWidth = state.line.tension > 55 ? 1.7 : 1.1;
-    ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.quadraticCurveTo((tip.x + fx) / 2, (tip.y + surfaceY) / 2 + slack, fx, fy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.quadraticCurveTo(lineControl.x, lineControl.y, fx, fy); ctx.stroke();
     drawBobber(ctx, assets?.get("bobber.classic"), fx, surfaceY, h * .026, immersion);
   }
   ctx.restore();
