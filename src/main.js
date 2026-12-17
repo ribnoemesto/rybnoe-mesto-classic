@@ -89,7 +89,8 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => saveGameState(state));
 
 hud.addEventListener("click", event => {
-  if(event.target.closest("[data-gear-slot]")){const slot=event.target.closest("[data-gear-slot]").dataset.gearSlot;openInventory("inventory");inventoryUi.category=slot==="net"?"Сачки":slot==="spinning"?"Спиннинг":slot==="trolling"?"Троллинг":"Снасти";inventoryUi.tab=slot==="hook"?"Крючки":slot==="bait"?"Наживка":slot==="feed"?"Подкормка":"Удочки";refreshInventory();}\n  else if(event.target.closest("#open-backpack")) openInventory("inventory");
+  if(event.target.closest("[data-gear-slot]")){const slot=event.target.closest("[data-gear-slot]").dataset.gearSlot;openInventory("inventory");inventoryUi.category=slot==="net"?"Сачки":slot==="spinning"?"Спиннинг":slot==="trolling"?"Троллинг":"Снасти";inventoryUi.tab=slot==="hook"?"Крючки":slot==="bait"?"Наживка":slot==="feed"?"Подкормка":"Удочки";refreshInventory();}
+  else if(event.target.closest("#open-backpack")) openInventory("inventory");
   else if(event.target.closest("#open-shop")) openInventory("shop");
   else if (event.target.closest("#cast") && state.phase === PHASE.READY) castLine();
   else if (event.target.closest("#recast") && [PHASE.WAITING, PHASE.REELING].includes(state.phase)) restartFishing();
