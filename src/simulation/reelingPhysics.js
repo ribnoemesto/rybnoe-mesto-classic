@@ -1,7 +1,8 @@
 import { CONFIG, PHASE } from "../core/config.js";
 
 export function updateReeling(state, dt, pulling, random = Math.random) {
-  if (state.phase !== PHASE.REELING) return;
+  if (![PHASE.WAITING, PHASE.PRE_BITE, PHASE.BITE, PHASE.REELING].includes(state.phase)) return;
+  const waitingWithoutFish = state.phase === PHASE.WAITING || state.phase === PHASE.PRE_BITE || state.phase === PHASE.BITE;
   const fish = state.fish, tackle = state.tackle, reel = state.reeling;
   const scale = dt / 16.667;
   reel.surgeIn -= dt;
@@ -19,6 +20,14 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
   }
 
   const resistance = Math.max(0.5, fish.pullStrength || 1);
+  if (waitingWithoutFish) {
+    if (pulling) state.line.progress += CONFIG.reelBaseSpeed * tackle.reelSpeed * scale;
+    else state.line.progress -= 0.045 * scale;
+    state.line.progress = Math.max(0, Math.min(100, state.line.progress));
+    state.float.x = 0.43 - state.line.progress * 0.0018;
+    state.rod.bend = 0;
+    return;
+  }
   if (pulling) {
     const surgeFactor = reel.surgeActive ? CONFIG.surgePullFactor : 1;
     state.line.tension += CONFIG.tensionRise * resistance * surgeFactor * scale;
