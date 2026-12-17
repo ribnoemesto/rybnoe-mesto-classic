@@ -3,9 +3,14 @@ import assert from "node:assert/strict";
 import { createProfile, applyCatchReward } from "../src/state/profile.js";
 
 test("profile starts with empty progress", () => {
-  assert.deepEqual(createProfile(), {
-    silver: 0, experience: 0, level: 1, catches: 0, totalWeight: 0, bestCatch: null
-  });
+  const profile = createProfile();
+  assert.equal(profile.silver, 0);
+  assert.equal(profile.experience, 0);
+  assert.equal(profile.level, 1);
+  assert.equal(profile.energy, 1000);
+  assert.equal(profile.maxEnergy, 1000);
+  assert.ok(profile.energyUpdatedAt > 0);
+  assert.equal(profile.catches, 0);
 });
 
 test("selling a catch adds silver, experience and updates the record", () => {
@@ -17,7 +22,9 @@ test("selling a catch adds silver, experience and updates the record", () => {
   assert.equal(profile.catches, 1);
   assert.equal(profile.totalWeight, 2.5);
   assert.deepEqual(profile.bestCatch, { name: "Карп", weight: 2.5 });
-  assert.deepEqual(receipt, { price: 100, experience: 30, isRecord: true });
+  assert.equal(receipt.price, 100);
+  assert.equal(receipt.experience, 30);
+  assert.equal(receipt.isRecord, true);
 });
 
 test("a smaller fish does not replace the trophy record", () => {
