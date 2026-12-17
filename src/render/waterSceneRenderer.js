@@ -1,3 +1,15 @@
+function ellipsePath(ctx, x, y, radiusX, radiusY, rotation, startAngle, endAngle) {
+  if (typeof ctx.ellipse === "function") {
+    ellipsePath(ctx, x, y, radiusX, radiusY, rotation, startAngle, endAngle);
+    return;
+  }
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+  ctx.scale(radiusX, radiusY);
+  ctx.arc(0, 0, 1, startAngle, endAngle);
+  ctx.restore();
+}
 function path(ctx, points, fill) {
   ctx.beginPath();
   ctx.moveTo(points[0][0], points[0][1]);
@@ -6,10 +18,10 @@ function path(ctx, points, fill) {
 }
 function cloud(ctx, x, y, s, alpha) {
   ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = "#f7f1dc";
-  ctx.beginPath(); ctx.ellipse(x, y, s * .72, s * .19, 0, 0, Math.PI * 2);
-  ctx.ellipse(x - s * .28, y - s * .08, s * .27, s * .2, 0, 0, Math.PI * 2);
-  ctx.ellipse(x + s * .02, y - s * .16, s * .34, s * .27, 0, 0, Math.PI * 2);
-  ctx.ellipse(x + s * .34, y - s * .04, s * .3, s * .18, 0, 0, Math.PI * 2);
+  ctx.beginPath(); ellipsePath(ctx, x, y, s * .72, s * .19, 0, 0, Math.PI * 2);
+  ellipsePath(ctx, x - s * .28, y - s * .08, s * .27, s * .2, 0, 0, Math.PI * 2);
+  ellipsePath(ctx, x + s * .02, y - s * .16, s * .34, s * .27, 0, 0, Math.PI * 2);
+  ellipsePath(ctx, x + s * .34, y - s * .04, s * .3, s * .18, 0, 0, Math.PI * 2);
   ctx.fill(); ctx.restore();
 }
 function tree(ctx, x, ground, scale, color) {
@@ -46,7 +58,7 @@ function drawImageSceneEffects(ctx, w, h, state, now) {
     ctx.strokeStyle = "rgba(232,241,220," + (1 - age) * .58 * p.strength + ")";
     ctx.lineWidth = 1.4;
     for (let n = 0; n < 3; n++) {
-      ctx.beginPath(); ctx.ellipse(p.x * w, p.y * h, radius + n * 10, (radius + n * 10) * .25, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ellipsePath(ctx, p.x * w, p.y * h, radius + n * 10, (radius + n * 10) * .25, 0, 0, Math.PI * 2); ctx.stroke();
     }
   }
   const vignette = ctx.createRadialGradient(w * .5, h * .5, h * .18, w * .5, h * .5, w * .78);
@@ -112,7 +124,7 @@ export function drawWaterScene(ctx, w, h, state, now, assets) {
   if(state.lastRipple){
     const p=state.lastRipple, age=Math.min(1,p.age/1300), radius=8+age*64;
     ctx.strokeStyle="rgba(232,241,220,"+(1-age)*.58*p.strength+")";ctx.lineWidth=1.4;
-    for(let n=0;n<3;n++){ctx.beginPath();ctx.ellipse(p.x*w,p.y*h,radius+n*10,(radius+n*10)*.25,0,0,Math.PI*2);ctx.stroke();}
+    for(let n=0;n<3;n++){ctx.beginPath();ellipsePath(ctx, p.x*w,p.y*h,radius+n*10,(radius+n*10)*.25,0,0,Math.PI*2);ctx.stroke();}
   }
   const vignette=ctx.createRadialGradient(w*.5,h*.52,h*.18,w*.5,h*.52,h*.78);
   vignette.addColorStop(.55,"rgba(7,22,23,0)");vignette.addColorStop(1,"rgba(7,22,23,.28)");
