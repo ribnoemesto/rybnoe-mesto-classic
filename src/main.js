@@ -1,5 +1,5 @@
 import { createGameState } from "./state/gameState.js";
-import { applyCatchReward } from "./state/profile.js";
+import { applyCatchReward, PROGRESSION_CONFIG, spendEnergy, updateEnergy } from "./state/profile.js";
 import { loadGameState, saveGameState } from "./state/persistence.js";
 import { AssetLoader } from "./assets/assetLoader.js";
 import { PHASE } from "./core/config.js";
@@ -36,6 +36,9 @@ function resize() {
 }
 function castLine() {
   stopPulling();
+  const energy = spendEnergy(state.profile, PROGRESSION_CONFIG.castEnergyCost);
+  state.profile = energy.profile;
+  if (!energy.success) { state.uiMessage = "Недостаточно энергии"; return; }
   state.line.tension = 0; state.line.progress = 0; state.rod.bend = 0;
   const stats = getEffectiveFishingStats(state);
   if (!stats.hasMainTackle) { state.uiMessage = "Сначала выберите снасть в рюкзаке"; return; }
@@ -60,6 +63,7 @@ function restartFishing() {
 function frame(now) {
   const dt = Math.min(50, now - last); last = now;
   updateFishingState(state, dt);
+  state.profile = updateEnergy(state.profile);
   updateReeling(state, dt, pulling);
   if (state.phase !== PHASE.REELING) stopPulling();
   renderCanvas(ctx, innerWidth, innerHeight, state, now, assets);
@@ -114,6 +118,7 @@ modal.addEventListener("click", event => {
     state.profile = reward.profile;
     state.result.sold = true;
     state.result.receipt = reward.receipt;
+    if (reward.receipt.leveledUp) state.uiMessage = "Новый уровень: " + reward.receipt.level + "!";
     saveGameState(state);
   } else if (event.target.closest("#restart")) restartFishing();
 });
