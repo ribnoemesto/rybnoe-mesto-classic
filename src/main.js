@@ -64,7 +64,7 @@ function frame(now) {
 
 hud.addEventListener("pointerdown", event => {
   const button = event.target.closest("#pull");
-  if (button && state.phase === PHASE.REELING) {
+  if (button && [PHASE.WAITING, PHASE.PRE_BITE, PHASE.BITE, PHASE.REELING].includes(state.phase)) {
     pulling = true;
     try { button.setPointerCapture(event.pointerId); } catch {}
   }
@@ -80,10 +80,7 @@ window.addEventListener("pagehide", () => saveGameState(state));
 
 hud.addEventListener("click", event => {
   if (event.target.closest("#cast") && state.phase === PHASE.READY) castLine();
-  else if (event.target.closest("#recast") && state.phase === PHASE.WAITING) castLine();
-  else if (event.target.closest("#hook") && (state.phase === PHASE.PRE_BITE || state.phase === PHASE.BITE)) {
-    resolveHook(state); saveGameState(state);
-  }
+  else if (event.target.closest("#recast") && [PHASE.WAITING, PHASE.REELING].includes(state.phase)) restartFishing();
 });
 modal.addEventListener("click", event => {
   if (event.target.closest("#restart")) restartFishing();
