@@ -8,8 +8,9 @@ export function updateFishingState(state, dt, random = Math.random) {
     if (state.elapsed >= state.nextBiteAt) startPreBite(state);
   } else if (state.phase === PHASE.PRE_BITE && state.phaseElapsed >= CONFIG.preBiteMs) {
     activateBite(state);
-  } else if (state.phase === PHASE.BITE && state.phaseElapsed >= CONFIG.biteWindowMs) {
-    expireBite(state);
+  } else if (state.phase === PHASE.BITE) {
+    state.phase = PHASE.REELING; state.phaseElapsed = 0;
+  }
   }
 }
 export function scheduleNextBite(state, random = Math.random) {
