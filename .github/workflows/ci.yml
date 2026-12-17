@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, feature/modular-game-architecture]
+    branches: [main, feature/modular-game-architecture, feature/rod-durability-repair]
   pull_request:
     branches: [main]
 
