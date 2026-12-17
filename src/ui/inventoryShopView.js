@@ -7,7 +7,7 @@ export function renderInventoryShop(root,player,ui){
  root.classList.remove("hidden");
  const kind=ui.kind,cat=ui.category||CATEGORIES[kind][0],tab=ui.tab||((TABS[kind]||{})[cat]||[])[0]||"Все";
  const categoryTabs=(TABS[kind]||{})[cat]||[];
- const filtered=ITEMS.filter(it=>it.category===cat&&(!categoryTabs.length||it.tab===tab||tab==="Все"));
+ const filtered=ITEMS.filter(it=>it.category===cat&&(!categoryTabs.length||it.tab===tab||tab==="Все"||(kind==="inventory"&&tab==="Снасти"&&["Удочки","Крючки","Леска"].includes(it.tab))));
  const items=kind==="inventory"?filtered.filter(it=>owns(player,it)):filtered;
  const selected=ITEMS.find(it=>it.id===ui.selected);
  const owned=selected&&owns(player,selected);
