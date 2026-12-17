@@ -12,7 +12,7 @@ export function renderCatchModal(root, state, assets) {
   const key = fish.assetKey || FISH_ASSET_BY_NAME[name] || FISH_ASSET_BY_NAME[fish.species];
   const image = caught ? (assets?.get(key) || assets?.get("fish.carp")) : null;
   const sold = Boolean(state.result?.sold);
-  const renderKey = [state.phase, image?.src || "no-image", sold, state.result?.receipt?.isRecord].join("|");
+  const renderKey = [state.phase, image?.src || "no-image", sold, state.result?.receipt?.isRecord, fish.status].join("|");
   if (root.dataset.phase === renderKey) return;
   root.dataset.phase = renderKey;
   root.innerHTML = '<div class="modal-card"><h2></h2><div class="catch-content"></div><div class="catch-actions"></div></div>';

@@ -28,7 +28,11 @@ export function resolveHook(state) {
   }
   if (state.phase === "BITE") {
     state.phase = "REELING"; state.phaseElapsed = 0; state.float.submerge = 1;
-    state.fish.status = rollFishStatus(getEffectiveFishingStats(state));
+    const stats = getEffectiveFishingStats(state);
+    const baseWeight = Number(state.fish.baseWeight ?? state.fish.weight) || 0;
+    state.fish.baseWeight = baseWeight;
+    state.fish.weight = Number((baseWeight * (1 + stats.weightBonus)).toFixed(2));
+    state.fish.status = rollFishStatus(stats);
     return { type: "hooked" };
   }
   return null;

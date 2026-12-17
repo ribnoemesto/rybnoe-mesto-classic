@@ -29,7 +29,7 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
     const surgeFactor = reel.surgeActive ? CONFIG.surgePullFactor : 1;
     state.line.tension += CONFIG.tensionRise * resistance * surgeFactor * overloadFactor * landingFactor * scale;
     state.line.progress += CONFIG.reelBaseSpeed * tackle.reelSpeed
-      * (reel.surgeActive ? 0.35 : 1) * scale;
+      * (reel.surgeActive ? 0.35 : 1) * (1 + stats.landingBonus * .45) * scale;
   } else {
     // Отпускание всегда снижает натяжение; рывок лишь немного замедляет спад.
     state.line.tension -= CONFIG.tensionFall * scale;

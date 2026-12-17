@@ -65,7 +65,6 @@ function frame(now) {
   renderCanvas(ctx, innerWidth, innerHeight, state, now, assets);
   renderHud(hud, state);
   renderCatchModal(modal, state, assets);
-  renderBackpack(backpack, state, backpackTab);
   saveClock += dt;
   if (saveClock >= 750) { saveGameState(state); saveClock = 0; }
   requestAnimationFrame(frame);
