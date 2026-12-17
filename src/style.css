@@ -113,3 +113,22 @@ html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#183e
 
 .gear-slots button.active-slot{border-color:#62d9c8;box-shadow:0 0 8px #39c8b74a;background:linear-gradient(145deg,#28615d,#17383a)}
 .gear-slots button.active-slot .gear-name{color:#8ff1df}
+
+/* Responsive HUD layout: reserve a dedicated right rail for Backpack and Shop */
+.quick-access{right:8px;top:clamp(76px,12vh,118px);width:62px;z-index:8}
+.gear-slots{left:8px;right:78px;width:auto;max-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;overflow:visible;padding:4px 0}
+.gear-slots button{min-width:0;width:100%;max-width:none;min-height:43px;padding:4px 3px}
+.gear-slots .gear-name{width:100%;max-width:100%;font-size:clamp(7px,1.9vw,9px);text-align:center}
+.player-progress{position:absolute;top:8px;left:8px;right:78px;display:grid;grid-template-columns:35px minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:6px;padding:5px 7px;border:1px solid #8aa5a077;border-radius:9px;background:linear-gradient(90deg,#172d2bd9,#14262bd9);box-shadow:0 2px 10px #0004;pointer-events:none}
+.level-badge{display:grid;place-items:center;min-height:27px;border:1px solid #d7b85c;border-radius:7px;background:#5a4828;color:#f8e4a4;font-size:9px;font-weight:800}
+.player-progress>div:not(.level-badge){min-width:0}
+.player-progress label{display:flex;justify-content:space-between;gap:3px;margin-bottom:3px;color:#c9ddd9;font-size:7px;line-height:1;white-space:nowrap}
+.player-progress label span{font-variant-numeric:tabular-nums;color:#f1f3e7}
+.xp-progress,.energy-progress{display:block;height:7px;border:1px solid #536a67;border-radius:5px;background:#0b1718;overflow:hidden}
+.xp-fill,.energy-fill{display:block;height:100%;width:0;border-radius:4px;transition:width .2s linear}
+.xp-fill{background:linear-gradient(90deg,#348cbe,#63d8de)}
+.energy-fill{background:linear-gradient(90deg,#55a65a,#a8d66c)}
+.hud .action button{gap:0}
+.hud .action button img{display:none}
+@media(max-width:420px){.player-progress{left:6px;right:76px;grid-template-columns:29px minmax(0,1.25fr) minmax(0,1fr);gap:4px;padding:4px 5px}.level-badge{min-height:23px;font-size:8px}.player-progress label{font-size:6px}.xp-progress,.energy-progress{height:6px}.gear-slots{left:6px;right:76px;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.gear-slots button{min-height:39px}.gear-slots .gear-icon{font-size:16px;line-height:18px}.gear-slots .gear-name{font-size:7px;line-height:9px}.quick-access{width:60px;right:7px;top:76px}.quick-access button{width:60px;min-height:47px;font-size:20px}.quick-access small{font-size:8px}}
+@media(max-height:500px){.player-progress{top:5px;padding:3px 5px}.gear-slots{top:47px}.quick-access{top:47px}.gear-slots button{min-height:35px}}
