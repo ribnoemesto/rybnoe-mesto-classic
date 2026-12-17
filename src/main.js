@@ -48,6 +48,10 @@ function castLine() {
   stopPulling();
   const stats = getEffectiveFishingStats(state);
   if (!stats.hasMainTackle) { state.uiMessage = "Сначала выберите снасть в рюкзаке"; state.uiMessageUntil = Date.now() + 3000; return; }
+  state.profile = updateEnergy(state.profile);
+  if (state.profile.energy < PROGRESSION_CONFIG.castEnergyCost) { state.uiMessage = "Недостаточно энергии"; state.uiMessageUntil = Date.now() + 3000; return; }
+  const bait = gameServices.consumeActiveBait();
+  if (!bait.ok) { state.uiMessage = bait.reason; state.uiMessageUntil = Date.now() + 3000; return; }
   const energy = spendEnergy(state.profile, PROGRESSION_CONFIG.castEnergyCost);
   state.profile = energy.profile;
   if (!energy.success) { state.uiMessage = "Недостаточно энергии"; state.uiMessageUntil = Date.now() + 3000; return; }
@@ -123,13 +127,17 @@ backpack.addEventListener("click", event => {
   }
 });
 modal.addEventListener("click", event => {
-  if (event.target.closest("#sell-catch") && state.phase === PHASE.CAUGHT && state.result && !state.result.sold) {
-    const reward = applyCatchReward(state.profile, state.result.fish || state.fish);
-    state.profile = reward.profile;
-    state.result.sold = true;
-    state.result.receipt = reward.receipt;
-    if (reward.receipt.leveledUp) { state.uiMessage = "Новый уровень: " + reward.receipt.level + "!"; state.uiMessageUntil = Date.now() + 3500; }
-    saveGameState(state);
+  if (event.target.closest("#sell-catch") && state.phase === PHASE.CAUGHT && state.result && !state.result.sold && !state.result.kept) {
+    const stored = gameServices.keepCatch(state.result.fish || state.fish);
+    if (stored.ok) {
+      const sale = gameServices.sellCatch(stored.fish.id);
+      if (sale.ok) {
+        state.result.sold = true;
+        state.result.receipt = sale.receipt;
+        if (sale.receipt.leveledUp) { state.uiMessage = "Новый уровень: " + sale.receipt.level + "!"; state.uiMessageUntil = Date.now() + 3500; }
+      }
+    }
+    store.notify(); saveGameState(state);
   } else if (event.target.closest("#keep-catch") && state.phase === PHASE.CAUGHT && state.result && !state.result.sold && !state.result.kept) {
     const stored = gameServices.keepCatch(state.result.fish || state.fish);
     if (stored.ok) { state.result.kept = true; state.result.fishId = stored.fish.id; }
