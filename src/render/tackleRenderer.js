@@ -72,7 +72,7 @@ export function drawTackle(ctx, w, h, state, now = 0, assets) {
   }
   ctx.save(); ctx.translate(base.x - 10, base.y - 4); ctx.rotate(-0.48);
   const grip = ctx.createLinearGradient(-10, 0, 10, 0); grip.addColorStop(0, "#211d19"); grip.addColorStop(.5, "#98724d"); grip.addColorStop(1, "#30271f");
-  ctx.fillStyle = grip; ctx.beginPath(); ctx.roundRect(-10, -102, 20, 102, 7); ctx.fill();
+  ctx.fillStyle = grip; ctx.beginPath(); ctx.rect(-10, -102, 20, 102); ctx.fill();
   ctx.strokeStyle = "#d2b77c"; ctx.lineWidth = 2; for (let y = -78; y < -12; y += 13) { ctx.beginPath(); ctx.moveTo(-8, y); ctx.lineTo(8, y); ctx.stroke(); }
   ctx.fillStyle = "#202b2b"; ctx.beginPath(); ctx.ellipse(0, -116, 23, 16, -.25, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = "#9c8052"; ctx.beginPath(); ctx.ellipse(-2, -117, 14, 10, -.25, 0, Math.PI * 2); ctx.fill();
