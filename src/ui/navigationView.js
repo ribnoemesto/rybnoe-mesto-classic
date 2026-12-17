@@ -30,6 +30,7 @@ export function mountNavigation(navRoot, panelRoot, store, services) {
     const {action:kind,id}=action.dataset;let result;
     if(kind==="buy")result=services.buy(id,Number(action.dataset.quantity)||1);
     if(kind==="equip")result=services.equip(id);
+    if(kind==="repair")result=services.repairEquipment(id);
     if(kind==="bait")result=services.selectBait(id);
     if(kind==="location")result=services.selectLocation(id);
     if(kind==="avatar")result=services.setAvatar(id);
@@ -74,8 +75,15 @@ function renderShop(root,state){
 }
 function renderBackpack(root,state,services){
   for(const item of EQUIPMENT_CATALOG.filter(item=>state.equipment.owned.includes(item.id))){
-    const row=el("div","game-list-row");row.append(el("span","",item.name+(item.slot==="bait"?" · запас: "+(state.inventory.baits[item.id]||0):"")));
-    const button=el("button","",item.slot==="bait"?"Выбрать":"Надеть");button.type="button";button.dataset.action=item.slot==="bait"?"bait":"equip";button.dataset.id=item.id;row.append(button);root.append(row);
+    const row=el("div","game-list-row");
+    const durability=Math.round(Number(state.inventory.durability[item.id]??100));
+    const wearLabel=["rod","spinning","trolling"].includes(item.slot)?" · износ "+durability+"%":"";
+    row.append(el("span","",item.name+(item.slot==="bait"?" · запас: "+(state.inventory.baits[item.id]||0):wearLabel)));
+    const button=el("button","",item.slot==="bait"?"Выбрать":"Надеть");button.type="button";button.dataset.action=item.slot==="bait"?"bait":"equip";button.dataset.id=item.id;row.append(button);
+    if(["rod","spinning","trolling"].includes(item.slot)&&durability<100){
+      const repair=el("button","","Восстановить");repair.type="button";repair.dataset.action="repair";repair.dataset.id=item.id;row.append(repair);
+    }
+    root.append(row);
   }
   root.append(el("h3","","Еда"));
   for(const item of SHOP_CATALOG.filter(item=>item.stockType==="food" && (state.inventory.food[item.id]||0)>0)){
