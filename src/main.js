@@ -36,12 +36,12 @@ function resize() {
 }
 function castLine() {
   stopPulling();
+  const stats = getEffectiveFishingStats(state);
+  if (!stats.hasMainTackle) { state.uiMessage = "Сначала выберите снасть в рюкзаке"; state.uiMessageUntil = Date.now() + 3000; return; }
   const energy = spendEnergy(state.profile, PROGRESSION_CONFIG.castEnergyCost);
   state.profile = energy.profile;
-  if (!energy.success) { state.uiMessage = "Недостаточно энергии"; return; }
+  if (!energy.success) { state.uiMessage = "Недостаточно энергии"; state.uiMessageUntil = Date.now() + 3000; return; }
   state.line.tension = 0; state.line.progress = 0; state.rod.bend = 0;
-  const stats = getEffectiveFishingStats(state);
-  if (!stats.hasMainTackle) { state.uiMessage = "Сначала выберите снасть в рюкзаке"; return; }
   state.float.x = Math.min(.62, .43 + (stats.castDistance - 1) * .18); state.float.y = 0.68; state.float.baseY = 0.68;
   state.float.bob = 0; state.float.twitch = 0; state.float.submerge = 0; state.float.drift = 0;
   state.reeling.surgeIn = 2400; state.reeling.surgeLeft = 0; state.reeling.surgeActive = false;
@@ -118,7 +118,7 @@ modal.addEventListener("click", event => {
     state.profile = reward.profile;
     state.result.sold = true;
     state.result.receipt = reward.receipt;
-    if (reward.receipt.leveledUp) state.uiMessage = "Новый уровень: " + reward.receipt.level + "!";
+    if (reward.receipt.leveledUp) { state.uiMessage = "Новый уровень: " + reward.receipt.level + "!"; state.uiMessageUntil = Date.now() + 3500; }
     saveGameState(state);
   } else if (event.target.closest("#restart")) restartFishing();
 });
