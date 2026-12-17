@@ -11,6 +11,11 @@ export function renderHud(root, state) {
     root.dataset.ready = "1";
   }
   const profile = state.profile;
+  const activeLocation = state.location?.current;
+  const locationTitle = root.querySelector(".location b");
+  const locationSubtitle = root.querySelector(".location small");
+  if (locationTitle) locationTitle.textContent = activeLocation?.name || "Камышовое озеро";
+  if (locationSubtitle) locationSubtitle.textContent = activeLocation?.water || "Тихая заводь · Утро";
   const level = Math.max(1, Number(profile.level) || 1);
   const levelStart = xpRequiredTotalForLevel(level);
   const levelEnd = xpRequiredTotalForLevel(level + 1);
