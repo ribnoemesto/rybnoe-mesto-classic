@@ -58,3 +58,13 @@ test("level progression unlocks matching locations",()=>{
  assert.equal(state.profile.level,2);
  assert.ok(state.location.unlockedIds.includes("old-backwater"));
 });
+
+test("worn rod can be repaired through the backpack service",()=>{
+ const state=createGameState(),store=createGameStore(state),svc=createGameServices(store);
+ state.profile.silver=1000;
+ state.inventory.durability["rod.simple"]=75;
+ const result=svc.repairEquipment("rod.simple");
+ assert.equal(result.ok,true);
+ assert.equal(state.inventory.durability["rod.simple"],100);
+ assert.equal(state.profile.silver,950);
+});
