@@ -53,7 +53,7 @@ function frame(now) {
   const dt = Math.min(50, now - last); last = now;
   updateFishingState(state, dt);
   updateReeling(state, dt, pulling);
-  if (state.phase !== PHASE.REELING) stopPulling();
+  if (![PHASE.WAITING, PHASE.PRE_BITE, PHASE.BITE, PHASE.REELING].includes(state.phase)) stopPulling();
   renderCanvas(ctx, innerWidth, innerHeight, state, now, assets);
   renderHud(hud, state);
   renderCatchModal(modal, state, assets);
