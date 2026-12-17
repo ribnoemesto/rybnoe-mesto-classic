@@ -128,3 +128,7 @@ body{overscroll-behavior:none}
  .fishing-panel{width:190px}
  .game-nav-button{min-height:34px}
 }
+
+/* Keep navigation below the resource strip */
+#game-nav{top:calc(env(safe-area-inset-top,0px) + 54px)}
+@media(max-height:430px){#game-nav{top:calc(env(safe-area-inset-top,0px) + 46px)}}
