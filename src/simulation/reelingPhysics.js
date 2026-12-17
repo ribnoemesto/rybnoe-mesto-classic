@@ -1,4 +1,5 @@
 import { CONFIG, PHASE } from "../core/config.js";
+import { FISH_STATUS } from "../data/fishStatusConfig.js";
 
 export function updateReeling(state, dt, pulling, random = Math.random) {
   if (![PHASE.WAITING, PHASE.PRE_BITE, PHASE.BITE, PHASE.REELING].includes(state.phase)) return;
@@ -53,6 +54,12 @@ export function updateReeling(state, dt, pulling, random = Math.random) {
     state.result = { type: "broken", reason: "Рыба сорвалась — шкала нагрузки заполнена." };
   } else if (state.line.progress >= 100) {
     state.phase = PHASE.CAUGHT;
-    state.result = { type: "catch", fish: { ...fish } };
+    const status = fish.status || (Math.random()<0.002?"mythic":Math.random()<0.018?"legendary":Math.random()<0.08?"trophy":Math.random()<0.20?"record":"common");
+    const rarity = FISH_STATUS[status] || FISH_STATUS.common;
+    const weight = Number(fish.weight)||0, pricePerKg = Number(fish.pricePerKg)||35;
+    const basePrice = Math.round(weight*pricePerKg), baseXp = Math.max(1,Math.round(Number(fish.xp)||weight*12));
+    const caughtFish = {...fish,id:"fish-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),weight,pricePerKg,basePrice,status,statusLabel:rarity.label,price:Math.round(basePrice*rarity.price),xp:Math.round(baseXp*rarity.xp),icon:fish.icon||"🐟"};
+    state.player.xp = (state.player.xp||0)+caughtFish.xp;
+    state.result = { type: "catch", fish: caughtFish };
   }
 }
