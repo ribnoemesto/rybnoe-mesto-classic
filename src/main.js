@@ -37,11 +37,14 @@ let pulling = false, last = performance.now(), saveClock = 0;
 
 function stopPulling() { pulling = false; }
 function resize() {
+  const viewport = window.visualViewport;
+  const width = Math.max(1, Math.round(viewport?.width || document.documentElement.clientWidth || innerWidth));
+  const height = Math.max(1, Math.round(viewport?.height || document.documentElement.clientHeight || innerHeight));
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = Math.floor(innerWidth * dpr);
-  canvas.height = Math.floor(innerHeight * dpr);
-  canvas.style.width = innerWidth + "px";
-  canvas.style.height = innerHeight + "px";
+  canvas.width = Math.floor(width * dpr);
+  canvas.height = Math.floor(height * dpr);
+  canvas.style.width = width + "px";
+  canvas.style.height = height + "px";
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 function castLine() {
@@ -80,7 +83,7 @@ function frame(now) {
   state.profile = updateEnergy(state.profile);
   updateReeling(state, dt, pulling);
   if (state.phase !== PHASE.REELING) stopPulling();
-  renderCanvas(ctx, innerWidth, innerHeight, state, now, assets);
+  renderCanvas(ctx, canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight, state, now, assets);
   renderHud(hud, state);
   renderCatchModal(modal, state, assets);
   saveClock += dt;
@@ -105,6 +108,7 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => saveGameState(state));
 
 hud.addEventListener("click", event => {
+  if (event.target.closest("[data-open-panel]")) { gameNav.querySelector('[data-panel="locations"]')?.click(); return; }
   if (event.target.closest("[data-backpack-tab]")) { backpackTab = event.target.closest("[data-backpack-tab]").dataset.backpackTab; backpack.classList.remove("hidden"); renderBackpack(backpack, state, backpackTab); return; }
   if (event.target.closest("#cast") && state.phase === PHASE.READY) castLine();
   else if (event.target.closest("#recast") && state.phase === PHASE.WAITING) castLine();
@@ -147,4 +151,6 @@ modal.addEventListener("click", event => {
 
 resize();
 addEventListener("resize", resize);
+window.visualViewport?.addEventListener("resize", resize);
+window.visualViewport?.addEventListener("scroll", resize);
 requestAnimationFrame(frame);
