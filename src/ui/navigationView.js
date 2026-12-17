@@ -34,6 +34,7 @@ export function mountNavigation(navRoot, panelRoot, store, services) {
     if(kind==="location")result=services.selectLocation(id);
     if(kind==="avatar")result=services.setAvatar(id);
     if(kind==="sell-all")result=services.sellAll();
+    if(kind==="sell-fish")result=services.sellCatch(id);
     if(kind==="food")result=services.useFood(id);
     if(result&&!result.ok)panelRoot.querySelector(".game-panel-message").textContent=result.reason;
     else render();
@@ -80,6 +81,14 @@ function renderBackpack(root,state,services){
     const use=el("button","","Использовать");use.type="button";use.dataset.action="food";use.dataset.id=item.id;row.append(use);root.append(row);
   }
   root.append(el("h3","","Садок · "+state.inventory.sack.length+" рыб"));
+  const statusNames={common:"Обычная",record:"Рекордная",trophy:"Трофейная",legendary:"Легендарная",mythic:"Мифическая"};
+  for(const fish of state.inventory.sack){
+    const row=el("div","game-list-row fish-row");
+    const weight=Number(fish.weight)||0;
+    const price=Math.round(weight*(Number(fish.pricePerKg)||35));
+    row.append(el("span","",fish.name+" · "+weight.toFixed(2).replace(".",",")+" кг · "+(statusNames[fish.status]||"Обычная")+" · "+price+" серебра"));
+    const sellOne=el("button","","Продать");sellOne.type="button";sellOne.dataset.action="sell-fish";sellOne.dataset.id=fish.id;row.append(sellOne);root.append(row);
+  }
   const sell=el("button","","Продать весь улов");sell.type="button";sell.dataset.action="sell-all";root.append(sell);
 
 }
