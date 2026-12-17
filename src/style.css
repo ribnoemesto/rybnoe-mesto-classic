@@ -132,3 +132,14 @@ body{overscroll-behavior:none}
 /* Keep navigation below the resource strip */
 #game-nav{top:calc(env(safe-area-inset-top,0px) + 54px)}
 @media(max-height:430px){#game-nav{top:calc(env(safe-area-inset-top,0px) + 46px)}}
+
+
+/* Final mobile polish: readable equipment, inline action icons and clear rod area */
+.hud button .action-icon{display:block;flex:0 0 auto;width:clamp(17px,2.2vw,21px);height:clamp(17px,2.2vw,21px);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hud button img{display:none!important}
+.quick-equipment{grid-template-columns:repeat(2,minmax(0,1fr));width:min(300px,42vw)}
+.quick-slot{display:grid!important;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:start;align-items:start!important;gap:2px!important;min-width:0!important;min-height:42px!important;padding:5px 7px!important;white-space:normal!important}
+.quick-slot .quick-slot-label{display:block;max-width:100%;min-width:0;color:#d8c28e;font-size:clamp(8px,1.9vw,9px);line-height:1.1;font-weight:600}
+.quick-slot .quick-slot-value{display:-webkit-box;width:100%;min-width:0;max-width:100%;overflow:hidden;color:#fff4dc;font-size:clamp(9px,2.35vw,11px);line-height:1.15;font-weight:750;text-overflow:ellipsis;white-space:normal;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+@media(orientation:portrait){.quick-equipment{grid-template-columns:repeat(2,minmax(0,1fr));width:min(48vw,220px);max-height:30dvh}.quick-slot{min-height:38px!important;padding:4px 6px!important}.quick-slot .quick-slot-value{font-size:clamp(9px,2.5vw,10px)}}
+@media(max-height:480px){.quick-slot{min-height:32px!important;padding:3px 5px!important}.quick-slot .quick-slot-value{font-size:clamp(8px,1.8vw,10px)}}
