@@ -126,10 +126,14 @@ export function createGameServices(store) {
     store.transact(s => { s.profile.avatarId = avatarId; });
     return success({avatarId});
   }
-  function restoreEnergyItem(amount) {
-    const energy = restoreEnergy(state.profile, amount);
-    store.transact(s => { Object.assign(s.profile, energy); });
-    return success({energy:state.profile.energy});
+  function useFood(itemId) {
+    const item = getShopItem(itemId);
+    if (!item || item.stockType !== "food" || !(state.inventory.food[itemId] > 0)) return fail("Такой еды нет в рюкзаке");
+    store.transact(s => {
+      s.inventory.food[itemId]--;
+      Object.assign(s.profile, restoreEnergy(s.profile, item.energy));
+    });
+    return success({energy:item.energy,currentEnergy:state.profile.energy});
   }
   return Object.freeze({buy,equip,selectBait,consumeActiveBait,keepCatch,sellCatch,sellAll,selectLocation,unlockAvailableLocations,addExperience,setAvatar,useFood});
 }
