@@ -20,7 +20,7 @@ test("game phase and fishing values survive save and restore", () => {
   state.line.progress = 42;
   state.line.tension = 31;
   state.rod.bend = 0.4;
-  state.equipment.equipped.hook = "hook.12";
+  state.equipment.equipped.hook = "hook.12";\n  state.inventory.food["food.tea"] = 2;\n  state.inventory.sack.push({id:"fish-1",name:"Карп",weight:3,status:"trophy"});\n  state.location.unlockedIds.push("old-backwater");\n  state.location.activeId = "old-backwater";
   assert.equal(saveGameState(state, storage), true);
   const restored = loadGameState(createGameState, storage);
   assert.equal(restored.phase, "REELING");
@@ -28,7 +28,7 @@ test("game phase and fishing values survive save and restore", () => {
   assert.equal(restored.line.progress, 42);
   assert.equal(restored.line.tension, 31);
   assert.equal(restored.rod.bend, 0.4);
-  assert.equal(restored.equipment.equipped.hook, "hook.12");
+  assert.equal(restored.equipment.equipped.hook, "hook.12");\n  assert.equal(restored.inventory.food["food.tea"], 2);\n  assert.equal(restored.inventory.sack[0].id, "fish-1");\n  assert.equal(restored.location.activeId, "old-backwater");
 });
 
 test("invalid or missing save safely starts a new game", () => {
