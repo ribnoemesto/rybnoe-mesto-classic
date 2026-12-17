@@ -16,6 +16,7 @@ export function saveGameState(state, storage = getStorage()) {
         phaseElapsed: state.phaseElapsed,
         float: { ...state.float }, line: { ...state.line }, rod: { ...state.rod },
         tackle: { ...state.tackle }, fish: { ...state.fish }, reeling: { ...state.reeling },
+        player: state.player ? JSON.parse(JSON.stringify(state.player)) : null,
         result: state.result ? JSON.parse(JSON.stringify(state.result)) : null,
         lastRipple: state.lastRipple ? { ...state.lastRipple } : null
       }
@@ -47,6 +48,7 @@ export function loadGameState(createGameState, storage = getStorage()) {
       tackle: { ...fresh.tackle, ...(s.tackle || {}) },
       fish: { ...fresh.fish, ...(s.fish || {}) },
       reeling: { ...fresh.reeling, ...(s.reeling || {}) },
+      player: s.player ? { ...fresh.player, ...s.player, items:{...fresh.player.items,...(s.player.items||{})}, equipment:{...fresh.player.equipment,...(s.player.equipment||{})} } : fresh.player,
       result: s.result || null,
       lastRipple: s.lastRipple || null
     };
