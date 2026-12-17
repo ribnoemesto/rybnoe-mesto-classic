@@ -7,7 +7,7 @@ const ASSET_BASE = import.meta.env.BASE_URL || "/";
 
 export function renderHud(root, state) {
   if (!root.dataset.ready) {
-    root.innerHTML = '<div class="progression-hud"><div class="progress-row"><b class="level-badge">1</b><span class="xp-label">Опыт <b class="xp-value">0 / 100</b></span></div><div class="progress-track"><i class="xp-fill"></i></div><div class="progress-row energy-row"><span>Энергия</span><b class="energy-value">1000 / 1000</b></div><div class="progress-track"><i class="energy-fill"></i></div></div><div class="topline"><div class="location"><span class="pin">●</span><span><b>Камышовое озеро</b><small>Тихая заводь · Утро</small></span></div><div class="weather">☀ <span>18°</span></div></div><div class="quick-equipment"></div><div class="fishing-panel"><div class="status"></div><div class="meters"><div class="meter combined-meter"><div class="meter-label"><span>Натяжение</span><b class="tension-value">0%</b><span>Вываживание</span><b class="progress-value">0%</b></div><div class="meter-track"><i class="tension"></i><b class="progress-marker"></b></div></div></div><div class="action"></div></div>';
+    root.innerHTML = '<div class="progression-hud"><div class="progress-row"><b class="level-badge">1</b><span class="xp-label"><span>Опыт</span><b class="xp-value">0 / 100</b></span></div><div class="progress-track"><i class="xp-fill"></i></div><div class="progress-row energy-row"><span>Энергия</span><b class="energy-value">1000 / 1000</b></div><div class="progress-track"><i class="energy-fill"></i></div></div><div class="topline"><button type="button" class="location location-quick" data-open-panel="locations"><span class="pin">●</span><span><b>Камышовое озеро</b><small>Тихая заводь · Утро</small></span><span class="location-chevron">⌄</span></button><div class="top-right"><div class="resource-strip"><span class="resource silver">◈ <b class="silver-value">0</b></span><span class="resource catches">♧ <b class="catch-count">0</b></span><span class="weather">☀ <span>18°</span></span></div></div></div><div class="quick-equipment"></div><div class="fishing-panel"><div class="status"></div><div class="meters"><div class="meter combined-meter"><div class="meter-label"><span>Натяжение</span><b class="tension-value">0%</b><span>Вываживание</span><b class="progress-value">0%</b></div><div class="meter-track"><i class="tension"></i><b class="progress-marker"></b></div></div></div><div class="action"></div></div>';
     root.dataset.ready = "1";
   }
   const profile = state.profile;
@@ -16,6 +16,10 @@ export function renderHud(root, state) {
   const locationSubtitle = root.querySelector(".location small");
   if (locationTitle) locationTitle.textContent = activeLocation?.name || "Камышовое озеро";
   if (locationSubtitle) locationSubtitle.textContent = activeLocation?.water || "Тихая заводь · Утро";
+  const silverValue = root.querySelector(".silver-value");
+  const catchCount = root.querySelector(".catch-count");
+  if (silverValue) silverValue.textContent = Math.max(0, Number(profile.silver) || 0).toLocaleString("ru-RU");
+  if (catchCount) catchCount.textContent = Math.max(0, Number(profile.catches) || 0).toLocaleString("ru-RU");
   const level = Math.max(1, Number(profile.level) || 1);
   const levelStart = xpRequiredTotalForLevel(level);
   const levelEnd = xpRequiredTotalForLevel(level + 1);
