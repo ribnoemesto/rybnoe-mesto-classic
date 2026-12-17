@@ -2,7 +2,8 @@ import { ITEMS } from "../data/itemCatalog.js";
 const byId=id=>ITEMS.find(item=>item.id===id);
 export function getEffectiveFishingStats(player){
  const eq=player?.equipment||{};
- const active=player?.activeTackle||"rod";\n const primary=byId(eq[active])||byId(eq.rod)||byId(eq.spinning)||byId(eq.trolling)||null;
+ const active=player?.activeTackle||"rod";
+ const primary=byId(eq[active])||byId(eq.rod)||byId(eq.spinning)||byId(eq.trolling)||null;
  const hook=byId(eq.hook),bait=byId(eq.bait),feed=byId(eq.feed),net=byId(eq.net);
  const primaryMax=Number(primary?.maxWeight)||Infinity,hookMax=Number(hook?.maxWeight)||Infinity;
  return {
