@@ -13,7 +13,7 @@ export function getEffectiveFishingStats(state) {
   const net = getCatalogItem(equipped.net);
   const durability = mainItem ? Math.max(0, Math.min(100, numberOr(state.inventory?.durability?.[mainItem.id], 100))) : 0;
   const rodTier = Math.max(1, numberOr(mainItem?.tier, 1));
-  const maxTension = 72 + (rodTier - 1) * 8.5;
+  const maxTension = Math.max(1, numberOr(state.tackle?.maxTension, 72) + (rodTier - 1) * 8.5);
   const rodStiffness = Math.min(.9, .35 + (rodTier - 1) * .055);
   const maxWeight = mainItem
     ? Math.min(numberOr(mainItem.maxWeight, Infinity), hook ? numberOr(hook.maxWeight, Infinity) : Infinity)
