@@ -9,3 +9,14 @@
 .game-list-row button,.avatar-choices button,.game-panel-content>button{border:1px solid #9c875d;border-radius:6px;padding:6px 9px;background:#e4d4ad;color:#28392f;font-weight:650;font-size:11px}
 .game-list-row button:disabled{opacity:.45}.avatar-choices{display:flex;gap:6px;flex-wrap:wrap}.game-panel-message{min-height:18px;color:#8a3d2e;font-size:12px}
 @media(max-width:600px){#game-nav{top:auto;right:6px;bottom:9px;left:6px;transform:none;flex-direction:row;justify-content:center;gap:4px} .game-nav-button{min-width:0;flex:1;padding:8px 4px;font-size:10px} }
+
+/* Compact mobile-first navigation override */
+#game-nav{position:fixed;z-index:14;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 10px);left:auto;bottom:auto;transform:none;display:flex;flex-direction:row;gap:clamp(4px,1vw,8px);pointer-events:auto}
+.game-nav-button{display:grid;place-items:center;gap:1px;min-width:clamp(42px,5vw,54px);min-height:42px;padding:4px 6px;border:1px solid #d8c69a88;border-radius:10px;background:rgba(19,37,31,.82);color:#f5ebd1;backdrop-filter:blur(8px);box-shadow:0 3px 10px #0003}
+.nav-glyph{font-size:19px;line-height:20px;color:#e8c77f}.nav-label{font-size:9px;line-height:11px;white-space:nowrap}
+#game-panel{padding:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 10px) calc(env(safe-area-inset-left,0px) + 10px)}
+.game-panel-card{width:min(92vw,520px);max-height:min(82dvh,680px);min-width:0}
+.game-panel-content{min-width:0;overscroll-behavior:contain}
+.game-list-row{min-width:0;flex-wrap:wrap}.game-list-row>span{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){#game-nav{top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);left:auto;bottom:auto;justify-content:flex-end;gap:4px}.game-nav-button{flex:0 0 43px;min-width:43px;min-height:42px;padding:4px 2px}.nav-label{font-size:8px}}
+@media(max-height:430px){.game-panel-card{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px)}}
