@@ -11,16 +11,26 @@ import { renderHud } from "./ui/hudView.js";
 import { renderCatchModal } from "./ui/catchModalView.js";
 import { renderBackpack } from "./ui/backpackView.js";
 import { getEffectiveFishingStats } from "./equipment/effectiveStats.js";
-import { EQUIPMENT_SLOTS, getCatalogItem } from "./equipment/catalog.js";\nimport { createGameStore } from "./state/gameStore.js";\nimport { createGameServices } from "./services/gameServices.js";\nimport { mountNavigation } from "./ui/navigationView.js";\nimport "./ui/navigation.css";
+import { EQUIPMENT_SLOTS, getCatalogItem } from "./equipment/catalog.js";
+import { createGameStore } from "./state/gameStore.js";
+import { createGameServices } from "./services/gameServices.js";
+import { mountNavigation } from "./ui/navigationView.js";
+import "./ui/navigation.css";
 import "./style.css";
 
 const canvas = document.querySelector("#fishing-canvas");
 const ctx = canvas.getContext("2d");
 const hud = document.querySelector("#hud");
 const modal = document.querySelector("#catch-modal");
-const backpack = document.querySelector("#backpack");\nconst gameNav = document.querySelector("#game-nav");\nconst gamePanel = document.querySelector("#game-panel");
+const backpack = document.querySelector("#backpack");
+const gameNav = document.querySelector("#game-nav");
+const gamePanel = document.querySelector("#game-panel");
 let backpackTab = "rod";
-const state = loadGameState(createGameState);\nconst store = createGameStore(state);\nconst gameServices = createGameServices(store);\nmountNavigation(gameNav, gamePanel, store, gameServices);\ngameServices.unlockAvailableLocations();
+const state = loadGameState(createGameState);
+const store = createGameStore(state);
+const gameServices = createGameServices(store);
+mountNavigation(gameNav, gamePanel, store, gameServices);
+gameServices.unlockAvailableLocations();
 const assets = new AssetLoader();
 assets.loadAll();
 let pulling = false, last = performance.now(), saveClock = 0;
@@ -120,7 +130,11 @@ modal.addEventListener("click", event => {
     state.result.receipt = reward.receipt;
     if (reward.receipt.leveledUp) { state.uiMessage = "Новый уровень: " + reward.receipt.level + "!"; state.uiMessageUntil = Date.now() + 3500; }
     saveGameState(state);
-  } else if (event.target.closest("#keep-catch") && state.phase === PHASE.CAUGHT && state.result && !state.result.sold && !state.result.kept) {\n    const stored = gameServices.keepCatch(state.result.fish || state.fish);\n    if (stored.ok) { state.result.kept = true; state.result.fishId = stored.fish.id; }\n    store.notify(); saveGameState(state);\n  } else if (event.target.closest("#restart")) restartFishing();
+  } else if (event.target.closest("#keep-catch") && state.phase === PHASE.CAUGHT && state.result && !state.result.sold && !state.result.kept) {
+    const stored = gameServices.keepCatch(state.result.fish || state.fish);
+    if (stored.ok) { state.result.kept = true; state.result.fishId = stored.fish.id; }
+    store.notify(); saveGameState(state);
+  } else if (event.target.closest("#restart")) restartFishing();
 });
 
 resize();
