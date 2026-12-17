@@ -35,7 +35,6 @@ export function mountNavigation(navRoot, panelRoot, store, services) {
     if(kind==="avatar")result=services.setAvatar(id);
     if(kind==="sell-all")result=services.sellAll();
     if(kind==="food")result=services.useFood(id);
-    if(kind==="food")result=services.useFood(id);
     if(result&&!result.ok)panelRoot.querySelector(".game-panel-message").textContent=result.reason;
     else render();
   });
