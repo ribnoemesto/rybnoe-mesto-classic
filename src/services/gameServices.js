@@ -86,7 +86,8 @@ export function createGameServices(store) {
     if (!state.location.unlockedIds.includes(locationId)) return fail("Локация закрыта");
     const stats = getEffectiveFishingStats(state);
     const rodTier = Number(stats.mainItem?.tier) || 1;
-    if (state.profile.level < location.requiredLevel) return fail("Требуется " + location.requiredLevel + " уровень");\n    if (!["READY","CAUGHT","ESCAPED"].includes(state.phase)) return fail("Завершите текущую рыбалку перед сменой локации");
+    if (state.profile.level < location.requiredLevel) return fail("Требуется " + location.requiredLevel + " уровень");
+    if (!["READY","CAUGHT","ESCAPED"].includes(state.phase)) return fail("Завершите текущую рыбалку перед сменой локации");
     if (rodTier < location.requiredRodTier) return fail("Требуется удилище " + location.requiredRodTier + " тира");
     store.transact(s => { s.location.activeId = locationId; s.location.current = {...location}; s.phase = "READY"; s.result = null; });
     return success({location});
