@@ -1,5 +1,5 @@
 import { createGameState } from "./state/gameState.js";
-import { applyCatchReward, PROGRESSION_CONFIG, spendEnergy, updateEnergy } from "./state/profile.js";
+import { PROGRESSION_CONFIG, spendEnergy, updateEnergy } from "./state/profile.js";
 import { loadGameState, saveGameState } from "./state/persistence.js";
 import { AssetLoader } from "./assets/assetLoader.js";
 import { PHASE } from "./core/config.js";
@@ -119,9 +119,9 @@ backpack.addEventListener("click", event => {
   const equip = event.target.closest("[data-equip]");
   if (equip) {
     const item = getCatalogItem(equip.dataset.equip);
-    if (item && state.equipment.owned.includes(item.id)) {
-      state.equipment.equipped[item.slot] = item.id;
-      if (["rod","spinning","trolling"].includes(item.slot)) state.equipment.equipped.activeMain = item.slot;
+    if (item) {
+      const result = gameServices.equip(item.id);
+      if (!result.ok) { state.uiMessage = result.reason; state.uiMessageUntil = Date.now() + 3000; }
       saveGameState(state); renderBackpack(backpack, state, backpackTab);
     }
   }
