@@ -131,6 +131,6 @@ export function createGameServices(store) {
     store.transact(s => { Object.assign(s.profile, energy); });
     return success({energy:state.profile.energy});
   }
-  return Object.freeze({buy,equip,selectBait,consumeActiveBait,keepCatch,sellCatch,sellAll,selectLocation,unlockAvailableLocations,addExperience,setAvatar,restoreEnergyItem});
+  return Object.freeze({buy,equip,selectBait,consumeActiveBait,keepCatch,sellCatch,sellAll,selectLocation,unlockAvailableLocations,addExperience,setAvatar,useFood});
 }
 function awaitlessLocations() { return LOCATION_CATALOG; }
