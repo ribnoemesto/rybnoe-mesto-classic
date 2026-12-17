@@ -70,3 +70,31 @@ html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#183e
 .buy-options{display:flex;flex-wrap:wrap;gap:5px}
 .inventory-message{min-height:22px;padding:3px 14px 8px;color:#83e1d2;font-size:11px;text-align:center}
 @media(max-width:600px){.inventory-modal{padding:5px}.inventory-window{width:100%;height:95dvh;border-radius:13px}.inventory-header{padding:9px 10px}.inventory-title{font-size:12px;gap:5px}.inventory-title span{font-size:19px}.inventory-wallet{gap:4px;font-size:10px}.inventory-wallet span{padding:5px}.inventory-layout{grid-template-columns:108px minmax(0,1fr)}.inventory-categories{padding:7px 5px}.inventory-categories button{font-size:10px;padding:6px 5px;white-space:normal}.inventory-content{padding:7px 5px}.inventory-grid{gap:5px}.inventory-item{min-height:105px!important;padding:6px 3px!important}.inventory-item .item-art{width:39px;height:36px;font-size:23px}.inventory-item b{font-size:9px}.inventory-item small{font-size:8px}.inv-detail{padding:8px;gap:7px;min-height:90px}.inv-detail-icon{flex-basis:40px;height:40px;font-size:24px}.inv-detail-copy b{font-size:11px}.inv-detail-copy p{font-size:9px}.inv-detail-copy small{font-size:8px}.inv-detail-action{max-width:100px}.inventory-modal button{font-size:9px;padding:5px}.buy-options{flex-direction:column}.inventory-message{font-size:10px}}
+
+/* Graphite catch window and five fish rarity tiers */
+.catch-window{width:min(92vw,660px);max-height:92dvh;overflow:auto;border:1px solid #3b8f91;border-radius:18px;background:linear-gradient(145deg,#242f37,#151d24 68%,#10171d);color:#e6f0f1;box-shadow:0 22px 70px #000b;text-align:left;padding:0}
+.catch-header{display:flex;align-items:center;justify-content:space-between;padding:13px 17px;border-bottom:1px solid #40515a;background:linear-gradient(90deg,#2b3942,#1c272f);color:#a8f0e6;letter-spacing:.1em}
+.catch-header button{width:32px;height:32px;min-height:32px;padding:0;border:1px solid #a4545e;border-radius:8px;background:#4b2931;color:#ffd5d8;font-size:24px}
+.catch-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px}
+.catch-fish-column{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.catch-image-frame{width:100%;height:210px;display:grid;place-items:center;border:2px solid #46545c;border-radius:15px;background:radial-gradient(ellipse,#263a42,#111a20);overflow:hidden}
+.catch-image-frame img{width:100%;height:100%;object-fit:contain;padding:10px}
+.catch-fish-column h2{font-size:16px;text-align:center;color:#e6eff0;margin:12px 0 0}
+.catch-stats-column{display:flex;flex-direction:column;gap:9px;justify-content:center}
+.catch-rarity{align-self:flex-start;padding:6px 10px;border:1px solid var(--rarity-color,#78838b);border-radius:8px;color:var(--rarity-color,#aeb9c0);font-size:11px;font-weight:800;letter-spacing:.07em}
+.catch-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 10px;border:1px solid #3c4e58;border-radius:10px;background:linear-gradient(120deg,#26333c,#1b252d)}
+.catch-stat span{font-size:12px;color:#aebfc5}.catch-stat b{font-size:15px;color:#f1f5f5;font-variant-numeric:tabular-nums}
+.catch-price-kg{font-size:10px;color:#8298a2;text-align:right;padding-right:4px}
+.catch-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px 18px}
+.catch-actions button{min-height:46px;border-radius:10px;font-size:14px}
+.catch-store{background:linear-gradient(#35434d,#25313a)!important;border:1px solid #536a75!important;color:#e4f1f2!important}
+.catch-sell{background:linear-gradient(#25b7a9,#137b79)!important;border:1px solid #55d9ca!important;color:#efffff!important}
+.catch-escaped{padding:30px;text-align:center;color:#d5e2e6}
+.rarity-common{--rarity-color:#929da7;border-color:#56616a!important}
+.rarity-record{--rarity-color:#48cbd9;border-color:#3297a5!important;box-shadow:0 0 7px #35c5d51c}
+.rarity-trophy{--rarity-color:#e9bf55;border-color:#b68a35!important;box-shadow:0 0 8px #e5b84a22}
+.rarity-legendary{--rarity-color:#c47cf2;border-color:#9251bc!important;box-shadow:0 0 10px #a64be64c}
+.rarity-mythic{--rarity-color:#ff684d;border-color:#d43d2e!important;box-shadow:0 0 12px #ff503c55}
+.fish-card{border-color:var(--rarity-color,#46545c)!important}
+.fish-card em{font-size:9px;color:var(--rarity-color,#aeb9c0);font-style:normal}
+@media(max-width:600px){.catch-window{width:96vw;border-radius:13px}.catch-columns{gap:9px;padding:10px}.catch-image-frame{height:145px}.catch-fish-column h2{font-size:12px}.catch-stat{padding:9px 7px;gap:4px}.catch-stat span{font-size:10px}.catch-stat b{font-size:12px}.catch-rarity{font-size:9px;padding:5px 7px}.catch-actions{padding:0 10px 10px;gap:7px}.catch-actions button{min-height:40px;font-size:12px}}
