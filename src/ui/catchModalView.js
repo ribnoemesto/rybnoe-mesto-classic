@@ -36,7 +36,10 @@ export function renderCatchModal(root, state, assets) {
       const totals = document.createElement("p"); totals.className = "catch-totals";
       totals.textContent = "Баланс: " + number(state.profile.silver) + " серебра · Уровень " + state.profile.level + " · Уловов: " + state.profile.catches;
       content.appendChild(totals);
+    } else if (kept) {
+      const saved = document.createElement("p"); saved.className = "catch-balance"; saved.textContent = "Рыба сохранена в садке."; content.appendChild(saved);
     } else {
+      const keep = document.createElement("button"); keep.id = "keep-catch"; keep.type = "button"; keep.textContent = "Оставить в садке"; actions.appendChild(keep);
       const sell = document.createElement("button"); sell.id = "sell-catch"; sell.type = "button"; sell.textContent = "Продать улов"; actions.appendChild(sell);
     }
   } else {
