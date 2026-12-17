@@ -13,7 +13,7 @@ export function buyItem(player,item,currency){
 }
 export function equipItem(player,item){
  if(!item.slot||!owns(player,item))return {ok:false,message:"Предмет нельзя экипировать"};
- player.equipment[item.slot]=item.id;return {ok:true,message:"Экипировано"};
+ player.equipment[item.slot]=item.id;if(["rod","spinning","trolling"].includes(item.slot))player.activeTackle=item.slot;return {ok:true,message:"Экипировано"};
 }
 export function sellValue(item){return Math.max(1,Math.floor((item.silver||0)*.35));}
 export function inventoryCount(player,item){return player.items[item.id]||0;}
