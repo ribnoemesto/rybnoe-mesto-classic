@@ -1,6 +1,6 @@
 function ellipsePath(ctx, x, y, radiusX, radiusY, rotation, startAngle, endAngle) {
   if (typeof ctx.ellipse === "function") {
-    ellipsePath(ctx, x, y, radiusX, radiusY, rotation, startAngle, endAngle);
+    ctx.ellipse(x, y, radiusX, radiusY, rotation, startAngle, endAngle);
     return;
   }
   ctx.save();
