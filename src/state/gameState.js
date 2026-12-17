@@ -10,7 +10,7 @@ export function createGameState() {
     fish: { name: "Карп", assetKey: "fish.carp", weight: 2.4, pricePerKg: 35, xp: 29, pullStrength: 1.1 },
     reeling: { surgeIn: 2400, surgeLeft: 0, surgeActive: false },
     profile: createProfile(), equipment: createEquipment(),
-    inventory: { baits: { "bait.worm": 10 }, sack: [], durability: {} },
+    inventory: { baits: { "bait.worm": 10 }, food: {}, sack: [], durability: {} },
     location: { activeId: "quiet-pond", unlockedIds: ["quiet-pond"] },
     result: null, lastRipple: null };
 }
