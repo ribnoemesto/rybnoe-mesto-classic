@@ -2,7 +2,7 @@ import { SHOP_CATALOG } from "../data/shopCatalog.js";
 import { LOCATION_CATALOG } from "../data/locationCatalog.js";
 import { EQUIPMENT_CATALOG, getCatalogItem } from "../equipment/catalog.js";
 
-const NAV = [["backpack","Рюкзак"],["shop","Магазин"],["locations","Локации"],["profile","Профиль"]];
+const NAV = [["backpack","Рюкзак","▣"],["shop","Магазин","♜"],["locations","Локации","⌖"],["profile","Профиль","◉"]];
 const el = (tag, className, text) => { const node=document.createElement(tag); if(className)node.className=className; if(text!==undefined)node.textContent=text; return node; };
 export function mountNavigation(navRoot, panelRoot, store, services) {
   let active = null;
@@ -10,7 +10,7 @@ export function mountNavigation(navRoot, panelRoot, store, services) {
   function render(){
     const state=store.getState();
     navRoot.replaceChildren();
-    for(const [id,label] of NAV){const button=el("button","game-nav-button",label);button.type="button";button.dataset.panel=id;navRoot.append(button);}
+    for(const [id,label,glyph] of NAV){const button=el("button","game-nav-button");button.type="button";button.dataset.panel=id;button.setAttribute("aria-label",label);button.title=label;button.append(el("span","nav-glyph",glyph),el("span","nav-label",label));navRoot.append(button);}
     panelRoot.classList.toggle("hidden",!active);
     if(!active){panelRoot.replaceChildren();return;}
     const card=el("section","game-panel-card");
