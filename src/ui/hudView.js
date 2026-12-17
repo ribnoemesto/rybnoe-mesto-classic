@@ -39,10 +39,10 @@ export function renderHud(root, state) {
     : state.phase === "PRE_BITE" || state.phase === "BITE" ? "hook"
     : state.phase === "REELING" ? "pull" : null;
   const html = {
-    cast: '<button id="cast" type="button"><img src="${ASSET_BASE}assets/images/ui/cast.webp" alt="">Забросить</button>',
+    cast: '<button id="cast" type="button"><img src="' + ASSET_BASE + 'assets/images/ui/cast.webp" alt="">Забросить</button>',
     recast: '<button id="recast" class="secondary" type="button">Вытянуть снасть</button>',
-    hook: '<button id="hook" type="button"><img src="${ASSET_BASE}assets/images/ui/hook.webp" alt="">Подсечь</button>',
-    pull: '<button id="pull" type="button"><img src="${ASSET_BASE}assets/images/ui/reel.webp" alt="">Удерживай, чтобы тянуть</button>'
+    hook: '<button id="hook" type="button"><img src="' + ASSET_BASE + 'assets/images/ui/hook.webp" alt="">Подсечь</button>',
+    pull: '<button id="pull" type="button"><img src="' + ASSET_BASE + 'assets/images/ui/reel.webp" alt="">Удерживай, чтобы тянуть</button>'
   };
   if (action.dataset.action !== String(id)) { action.dataset.action = String(id); action.innerHTML = html[id] || ""; }
 }
