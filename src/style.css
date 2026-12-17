@@ -28,3 +28,45 @@ html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#183e
 
 @media(max-width:600px){.fishing-panel{width:min(340px,calc(100vw - 16px));padding:5px 8px 6px;background:rgba(20,40,32,.72)}.status{font-size:10px;margin-bottom:4px}.meters{gap:7px}.hud button{min-height:32px;padding:5px 13px;font-size:12px}.hud button img{width:16px;height:16px}.topline{left:7px;right:7px}.location,.weather{padding:5px 7px;background:rgba(23,43,37,.68)}}
 .catch-name{margin:0 0 5px;color:#354b38;font-family:Georgia,serif}.catch-stats{font-size:13px;font-weight:650;margin:0 0 14px}
+
+/* Backpack and shop modal */
+.quick-access{position:absolute;z-index:6;right:10px;top:clamp(75px,13vh,130px);display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.quick-access button{width:58px;min-height:52px;padding:5px 3px;flex-direction:column;gap:2px;border:1px solid #6bc9c4;border-radius:12px;background:linear-gradient(145deg,#263a40dd,#111f26e8);color:#c7f5ef;font-size:23px;box-shadow:0 3px 12px #07151b66}
+.quick-access small{font-size:9px;color:#d5e7e4}
+.inventory-modal{position:fixed;z-index:30;inset:0;display:grid;place-items:center;padding:12px;color:#e7f1f2;text-shadow:none;font-family:system-ui,sans-serif}
+.inventory-modal.hidden{display:none}
+.inventory-backdrop{position:absolute;inset:0;background:#071116d9;backdrop-filter:blur(5px)}
+.inventory-window{position:relative;width:min(950px,96vw);height:min(680px,94dvh);display:flex;flex-direction:column;overflow:hidden;border:1px solid #2e8589;border-radius:17px;background:linear-gradient(145deg,#202a31,#151d24 65%,#10171d);box-shadow:0 20px 65px #000b}
+.inventory-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid #3c5058;background:linear-gradient(90deg,#26333b,#1b252d)}
+.inventory-title{display:flex;align-items:center;gap:10px;color:#a9f1e8;letter-spacing:.08em;font-size:15px}
+.inventory-title span{font-size:23px}
+.inventory-wallet{display:flex;align-items:center;gap:10px;font-size:12px;color:#d2e8e8;white-space:nowrap}
+.inventory-wallet span{padding:6px 8px;border:1px solid #435760;border-radius:8px;background:#121b22}
+.inventory-modal button{min-height:30px;padding:6px 9px;border:1px solid #49616b;border-radius:7px;background:linear-gradient(#34444e,#25323b);color:#d9e8e9;font-size:11px;box-shadow:none}
+.inventory-modal button.active,.inventory-modal button.selected{border-color:#63d7cc;background:linear-gradient(#176a70,#17474e);color:#d5fffa;box-shadow:inset 0 0 0 1px #59cfc533}
+.inventory-modal .inv-close{width:32px;height:32px;padding:0;font-size:24px;line-height:1;border-color:#a35e64;background:#492e35;color:#ffd7d7}
+.inventory-layout{display:grid;grid-template-columns:155px minmax(0,1fr);flex:1;min-height:0}
+.inventory-categories{display:flex;flex-direction:column;gap:5px;padding:10px;border-right:1px solid #354750;background:#192229;overflow:auto}
+.inventory-categories button{text-align:left;justify-content:flex-start;white-space:nowrap}
+.inventory-content{display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px}
+.inventory-subtabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;flex-shrink:0}
+.inventory-subtabs button{white-space:nowrap}
+.inventory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:auto;align-content:start;padding:2px 3px 8px}
+.inventory-item{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:118px!important;padding:9px 5px!important;text-align:center;border-color:#354b55!important;background:linear-gradient(145deg,#27343d,#1a252d)!important}
+.inventory-item .item-art{display:grid;place-items:center;width:48px;height:43px;border:1px solid #435963;border-radius:10px;background:#111b22;font-size:27px}
+.inventory-item b{font-size:11px;line-height:1.25;font-weight:650}
+.inventory-item small{font-size:9px;color:#a8c1c6;line-height:1.25}
+.inventory-item em{font-style:normal;font-size:10px;color:#8ce4d5;border:1px solid #3b958a;border-radius:5px;padding:2px 6px}
+.inventory-item .item-price{font-size:9px}
+.inventory-empty{grid-column:1/-1;text-align:center;color:#92a9b0;padding:28px 10px;font-size:12px}
+.inv-detail{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid #3b5058;background:#202b33;min-height:105px}
+.inv-detail.empty{justify-content:center;color:#9eb6bd;font-size:12px}
+.inv-detail-icon{display:grid;place-items:center;flex:0 0 54px;height:54px;border:1px solid #4a6671;border-radius:12px;background:#111b22;font-size:32px}
+.inv-detail-copy{flex:1;min-width:0}
+.inv-detail-copy b{color:#baf4eb;font-size:13px}
+.inv-detail-copy p{margin:4px 0;color:#b6c9ce;font-size:11px;line-height:1.35}
+.inv-detail-copy small{font-size:10px;color:#7fcac4}
+.inv-detail-action{display:flex;flex-direction:column;gap:6px;max-width:190px}
+.buy-options{display:flex;flex-wrap:wrap;gap:5px}
+.inventory-message{min-height:22px;padding:3px 14px 8px;color:#83e1d2;font-size:11px;text-align:center}
+@media(max-width:600px){.inventory-modal{padding:5px}.inventory-window{width:100%;height:95dvh;border-radius:13px}.inventory-header{padding:9px 10px}.inventory-title{font-size:12px;gap:5px}.inventory-title span{font-size:19px}.inventory-wallet{gap:4px;font-size:10px}.inventory-wallet span{padding:5px}.inventory-layout{grid-template-columns:108px minmax(0,1fr)}.inventory-categories{padding:7px 5px}.inventory-categories button{font-size:10px;padding:6px 5px;white-space:normal}.inventory-content{padding:7px 5px}.inventory-grid{gap:5px}.inventory-item{min-height:105px!important;padding:6px 3px!important}.inventory-item .item-art{width:39px;height:36px;font-size:23px}.inventory-item b{font-size:9px}.inventory-item small{font-size:8px}.inv-detail{padding:8px;gap:7px;min-height:90px}.inv-detail-icon{flex-basis:40px;height:40px;font-size:24px}.inv-detail-copy b{font-size:11px}.inv-detail-copy p{font-size:9px}.inv-detail-copy small{font-size:8px}.inv-detail-action{max-width:100px}.inventory-modal button{font-size:9px;padding:5px}.buy-options{flex-direction:column}.inventory-message{font-size:10px}}
