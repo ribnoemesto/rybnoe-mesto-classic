@@ -8,6 +8,9 @@ import { updateReeling } from "./simulation/reelingPhysics.js";
 import { renderCanvas } from "./render/canvasRenderer.js";
 import { renderHud } from "./ui/hudView.js";
 import { renderCatchModal } from "./ui/catchModalView.js";
+import { renderInventoryShop } from "./ui/inventoryShopView.js";
+import { buyItem, equipItem } from "./state/playerInventory.js";
+import { ITEMS, CATEGORIES, TABS } from "./data/itemCatalog.js";
 import "./style.css";
 
 const canvas = document.querySelector("#fishing-canvas");
@@ -18,6 +21,11 @@ const state = loadGameState(createGameState);
 const assets = new AssetLoader();
 assets.loadAll();
 let pulling = false, last = performance.now(), saveClock = 0;
+const inventoryModal = document.querySelector("#inventory-shop-modal");
+const inventoryUi = { kind:null, category:null, tab:null, selected:null, message:"" };
+function openInventory(kind){ stopPulling(); inventoryUi.kind=kind; inventoryUi.category=CATEGORIES[kind][0]; inventoryUi.tab=(TABS[kind]||{})[inventoryUi.category]?.[0]||"Все"; inventoryUi.selected=null; inventoryUi.message=""; renderInventoryShop(inventoryModal,state.player,inventoryUi); }
+function closeInventory(){ inventoryUi.kind=null; renderInventoryShop(inventoryModal,state.player,inventoryUi); saveGameState(state); }
+function refreshInventory(){ renderInventoryShop(inventoryModal,state.player,inventoryUi); saveGameState(state); }
 
 function stopPulling() { pulling = false; }
 function resize() {
@@ -79,8 +87,20 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => saveGameState(state));
 
 hud.addEventListener("click", event => {
-  if (event.target.closest("#cast") && state.phase === PHASE.READY) castLine();
+  if(event.target.closest("#open-backpack")) openInventory("inventory");
+  else if(event.target.closest("#open-shop")) openInventory("shop");
+  else if (event.target.closest("#cast") && state.phase === PHASE.READY) castLine();
   else if (event.target.closest("#recast") && [PHASE.WAITING, PHASE.REELING].includes(state.phase)) restartFishing();
+});
+inventoryModal.addEventListener("click",event=>{
+ const button=event.target.closest("[data-action]"); if(!button)return; const action=button.dataset.action;
+ if(action==="close"){closeInventory();return;}
+ if(action==="category"){inventoryUi.category=button.dataset.category;inventoryUi.tab=(TABS[inventoryUi.kind]||{})[inventoryUi.category]?.[0]||"Все";inventoryUi.selected=null;inventoryUi.message="";refreshInventory();return;}
+ if(action==="tab"){inventoryUi.tab=button.dataset.tab;inventoryUi.selected=null;refreshInventory();return;}
+ if(action==="select"){inventoryUi.selected=button.dataset.id;refreshInventory();return;}
+ const item=ITEMS.find(it=>it.id===button.dataset.id);if(!item)return;
+ if(action==="buy"){const result=buyItem(state.player,item,button.dataset.currency);inventoryUi.message=result.message;refreshInventory();return;}
+ if(action==="equip"){if(state.player.equipment[item.slot]===item.id)state.player.equipment[item.slot]=null;else {const result=equipItem(state.player,item);inventoryUi.message=result.message;}refreshInventory();}
 });
 modal.addEventListener("click", event => {
   if (event.target.closest("#restart")) restartFishing();
