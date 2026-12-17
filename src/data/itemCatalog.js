@@ -32,5 +32,5 @@ export const ITEMS = [
 ];
 export function createPlayerInventory() {
  const items={}; for(const item of ITEMS) if(item.starter) items[item.id]=item.unique?1:(item.qty||1);
- return {level:1,silver:25000,gold:100,items,equipment:{rod:"rod_basic",hook:"hook_025",line:"line_basic",bait:"bait_worm",feed:null,spinning:null,trolling:null,net:"net_small"}};
+ return {level:1,xp:0,silver:25000,gold:100,items,fish:[],equipment:{rod:"rod_basic",hook:"hook_025",line:"line_basic",bait:"bait_worm",feed:null,spinning:null,trolling:null,net:"net_small"}};
 }
