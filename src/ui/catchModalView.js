@@ -1,5 +1,7 @@
 const FISH_ASSET_BY_NAME = Object.freeze({ "Карп": "fish.carp", carp: "fish.carp", "Окунь": "fish.perch", perch: "fish.perch", "Щука": "fish.pike", pike: "fish.pike" });
 function fmt(value, digits = 1) { return Number.isFinite(Number(value)) ? Number(value).toFixed(digits).replace(".", ",") : "—"; }
+function number(value) { return Math.round(Number(value) || 0).toLocaleString("ru-RU"); }
+
 export function renderCatchModal(root, state, assets) {
   if (state.phase !== "CAUGHT" && state.phase !== "ESCAPED") { root.classList.add("hidden"); root.dataset.phase = ""; return; }
   root.classList.remove("hidden");
@@ -9,17 +11,34 @@ export function renderCatchModal(root, state, assets) {
   const xp = Number(fish.xp ?? fish.experience ?? (Number.isFinite(weight) ? Math.round(weight * 12) : NaN));
   const key = fish.assetKey || FISH_ASSET_BY_NAME[name] || FISH_ASSET_BY_NAME[fish.species];
   const image = caught ? (assets?.get(key) || assets?.get("fish.carp")) : null;
-  const renderKey = state.phase + "|" + (image?.src || "no-image");
+  const sold = Boolean(state.result?.sold);
+  const renderKey = [state.phase, image?.src || "no-image", sold, state.result?.receipt?.isRecord].join("|");
   if (root.dataset.phase === renderKey) return;
   root.dataset.phase = renderKey;
-  root.innerHTML = '<div class="modal-card"><h2></h2><div class="catch-content"></div><button id="restart" type="button">Продолжить</button></div>';
-  const card = root.querySelector(".modal-card"), content = card.querySelector(".catch-content");
+  root.innerHTML = '<div class="modal-card"><h2></h2><div class="catch-content"></div><div class="catch-actions"></div></div>';
+  const card = root.querySelector(".modal-card"), content = card.querySelector(".catch-content"), actions = card.querySelector(".catch-actions");
   card.querySelector("h2").textContent = caught ? "Улов!" : "Рыба ушла";
   if (image) { const img = document.createElement("img"); img.className = "catch-fish"; img.src = image.src; img.alt = "Изображение рыбы: " + name; content.appendChild(img); }
   if (caught) {
     const heading = document.createElement("h3"); heading.className = "catch-name"; heading.textContent = name; content.appendChild(heading);
     const stats = document.createElement("p"); stats.className = "catch-stats";
-    stats.textContent = "Вес: " + fmt(weight) + " кг · Цена: " + (Number.isFinite(price) ? Math.round(price).toLocaleString("ru-RU") + " серебра" : "—") + " · Опыт: " + (Number.isFinite(xp) ? Math.round(xp) : "—") + " XP";
+    stats.textContent = "Вес: " + fmt(weight) + " кг · Цена: " + (Number.isFinite(price) ? number(price) + " серебра" : "—") + " · Опыт: " + (Number.isFinite(xp) ? number(xp) : "—") + " XP";
     content.appendChild(stats);
-  } else { const reason = document.createElement("p"); reason.textContent = state.result?.reason || "Рыба сорвалась."; content.appendChild(reason); }
+    if (sold) {
+      if (state.result.receipt?.isRecord) {
+        const record = document.createElement("p"); record.className = "catch-record"; record.textContent = "Новый рекорд веса!"; content.appendChild(record);
+      }
+      const balance = document.createElement("p"); balance.className = "catch-balance";
+      balance.textContent = "Получено: +" + number(state.result.receipt?.price) + " серебра · +" + number(state.result.receipt?.experience) + " XP";
+      content.appendChild(balance);
+      const totals = document.createElement("p"); totals.className = "catch-totals";
+      totals.textContent = "Баланс: " + number(state.profile.silver) + " серебра · Уровень " + state.profile.level + " · Уловов: " + state.profile.catches;
+      content.appendChild(totals);
+    } else {
+      const sell = document.createElement("button"); sell.id = "sell-catch"; sell.type = "button"; sell.textContent = "Продать улов"; actions.appendChild(sell);
+    }
+  } else {
+    const reason = document.createElement("p"); reason.textContent = state.result?.reason || "Рыба сорвалась."; content.appendChild(reason);
+  }
+  const restart = document.createElement("button"); restart.id = "restart"; restart.type = "button"; restart.textContent = "Продолжить"; actions.appendChild(restart);
 }
