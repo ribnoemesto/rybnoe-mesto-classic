@@ -10,7 +10,7 @@ const ASSET_PATHS = Object.freeze({
   "ui.cast": assetPath("/assets/images/ui/cast.webp"),
   "ui.reel": assetPath("/assets/images/ui/reel.webp"),
   "ui.hook": assetPath("/assets/images/ui/hook.webp"),
-  "item.default": assetPath("/assets/images/items/default.webp"
+  "item.default": assetPath("/assets/images/items/default.webp")
 });
 const ASSET_GEOMETRY = Object.freeze({
   "rod.basic": Object.freeze({ sourceX: 0.5, sourceWidth: 0.42, buttY: 0.985, tipY: 0.018 })
