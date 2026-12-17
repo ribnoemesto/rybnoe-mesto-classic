@@ -76,5 +76,5 @@ function renderBackpack(root,state){
   }
   root.append(el("h3","","Садок · "+state.inventory.sack.length+" рыб"));
   const sell=el("button","","Продать весь улов");sell.type="button";sell.dataset.action="sell-all";root.append(sell);
-  const energy=el("button","","Использовать еду (+100 энергии)");energy.type="button";energy.dataset.action="restore-energy";root.append(energy);
+
 }
