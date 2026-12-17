@@ -49,7 +49,7 @@ export function loadGameState(createGameState, storage = getStorage()) {
       tackle: { ...fresh.tackle, ...(s.tackle || {}) },
       fish: { ...fresh.fish, ...(s.fish || {}) },
       reeling: { ...fresh.reeling, ...(s.reeling || {}) },
-      profile: { ...fresh.profile, ...(s.profile || {}), bestCatch: s.profile?.bestCatch || fresh.profile.bestCatch },
+      profile: { ...fresh.profile, ...(s.profile || {}), energy: Math.max(0, Math.min(Number(s.profile?.maxEnergy) || fresh.profile.maxEnergy, Number(s.profile?.energy ?? fresh.profile.energy))), maxEnergy: Math.max(1, Number(s.profile?.maxEnergy) || fresh.profile.maxEnergy), energyUpdatedAt: Math.max(0, Number(s.profile?.energyUpdatedAt) || Date.now()), bestCatch: s.profile?.bestCatch || fresh.profile.bestCatch },
       equipment: s.equipment ? { ...fresh.equipment, ...s.equipment, equipped: { ...fresh.equipment.equipped, ...(s.equipment.equipped || {}) }, owned: Array.isArray(s.equipment.owned) ? s.equipment.owned : fresh.equipment.owned } : fresh.equipment,
       result: s.result || null,
       lastRipple: s.lastRipple || null
