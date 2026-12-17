@@ -47,11 +47,11 @@ function drawBobber(ctx, image, x, surfaceY, height, submerge) {
 }
 export function drawTackle(ctx, w, h, state, now = 0, assets) {
   const load = Math.max(0, Math.min(1, state.rod.bend || 0));
-  // Centered tackle: handle stays near the screen's horizontal center;
-  // the tip and bend move left under load without shifting the whole rod.
-  const base = { x: w * 0.56, y: h * 1.025 };
-  const tip = { x: w * (0.43 - load * 0.12), y: h * (0.32 + load * 0.13) };
-  const control = { x: w * (0.51 - load * 0.10), y: h * (0.64 + load * 0.12) };
+  // Rod leans diagonally left toward the water instead of standing upright.
+  // Under fish load the tip drops farther and the shaft bends progressively.
+  const base = { x: w * 0.62, y: h * 1.025 };
+  const tip = { x: w * (0.27 - load * 0.055), y: h * (0.48 + load * 0.12) };
+  const control = { x: w * (0.46 - load * 0.04), y: h * (0.73 + load * 0.08) };
   const rodImage = assets?.get("rod.basic");
   ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
   ctx.strokeStyle = "rgba(4,14,14,.42)"; ctx.lineWidth = 13;
