@@ -34,7 +34,7 @@ export function mountNavigation(navRoot, panelRoot, store, services) {
     if(kind==="location")result=services.selectLocation(id);
     if(kind==="avatar")result=services.setAvatar(id);
     if(kind==="sell-all")result=services.sellAll();
-    if(kind==="restore-energy")result=services.restoreEnergyItem(100);
+    if(kind==="food")result=services.useFood(id);
     if(result&&!result.ok)panelRoot.querySelector(".game-panel-message").textContent=result.reason;
     else render();
   });
@@ -69,12 +69,12 @@ function renderShop(root,state){
     const button=el("button","",owned&&item.stockType==="equipment"?"Куплено":"Купить");button.type="button";button.dataset.action="buy";button.dataset.id=item.id;button.disabled=(owned&&item.stockType==="equipment")||state.profile.level<item.requiredLevel||state.profile.silver<item.price;row.append(button);root.append(row);
   }
 }
-function renderBackpack(root,state){
+function renderBackpack(root,state,services){
   for(const item of EQUIPMENT_CATALOG.filter(item=>state.equipment.owned.includes(item.id))){
     const row=el("div","game-list-row");row.append(el("span","",item.name+(item.slot==="bait"?" · запас: "+(state.inventory.baits[item.id]||0):"")));
     const button=el("button","",item.slot==="bait"?"Выбрать":"Надеть");button.type="button";button.dataset.action=item.slot==="bait"?"bait":"equip";button.dataset.id=item.id;row.append(button);root.append(row);
   }
-  root.append(el("h3","","Садок · "+state.inventory.sack.length+" рыб"));
+  root.append(el("h3","","Еда"));\n  for(const item of SHOP_CATALOG.filter(item=>item.stockType==="food" && (state.inventory.food[item.id]||0)>0)){\n    const row=el("div","game-list-row");row.append(el("span","",item.name+" · "+state.inventory.food[item.id]+" шт. · +"+item.energy+" энергии"));\n    const use=el("button","","Использовать");use.type="button";use.dataset.action="food";use.dataset.id=item.id;row.append(use);root.append(row);\n  }\n  root.append(el("h3","","Садок · "+state.inventory.sack.length+" рыб"));
   const sell=el("button","","Продать весь улов");sell.type="button";sell.dataset.action="sell-all";root.append(sell);
 
 }
