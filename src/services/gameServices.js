@@ -20,6 +20,7 @@ export function createGameServices(store) {
       s.profile.silver -= price;
       if (item.stockType === "consumable") {
         s.inventory.baits[item.id] = (Number(s.inventory.baits[item.id]) || 0) + count;
+        if (!s.equipment.owned.includes(item.id)) s.equipment.owned.push(item.id);
       } else {
         s.equipment.owned.push(item.id);
         if (item.slot === "rod" && !s.equipment.equipped.rod) s.equipment.equipped.rod = item.id;
@@ -69,6 +70,7 @@ export function createGameServices(store) {
       stored.sold = true;
       s.inventory.sack = s.inventory.sack.filter(entry => !entry.sold);
     });
+    unlockAvailableLocations();
     return success({receipt});
   }
   function sellAll() {
@@ -130,6 +132,4 @@ export function createGameServices(store) {
   }
   return Object.freeze({buy,equip,selectBait,consumeActiveBait,keepCatch,sellCatch,sellAll,selectLocation,unlockAvailableLocations,addExperience,setAvatar,restoreEnergyItem});
 }
-function awaitlessLocations() {
-  return Object.values(import.meta.glob("../data/locationCatalog.js", {eager:true}))[0]?.LOCATION_CATALOG || [];
-}
+function awaitlessLocations() { return LOCATION_CATALOG; }
