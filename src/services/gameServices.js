@@ -21,6 +21,7 @@ export function createGameServices(store) {
       if (item.stockType === "consumable") {
         s.inventory.baits[item.id] = (Number(s.inventory.baits[item.id]) || 0) + count;
         if (!s.equipment.owned.includes(item.id)) s.equipment.owned.push(item.id);
+        if (!s.equipment.owned.includes(item.id)) s.equipment.owned.push(item.id);
       } else {
         s.equipment.owned.push(item.id);
         if (item.slot === "rod" && !s.equipment.equipped.rod) s.equipment.equipped.rod = item.id;
